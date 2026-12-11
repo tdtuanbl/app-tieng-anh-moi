@@ -24,6 +24,7 @@ const QuizScreen = {
   stageStars: 0,
   streak: 0,
   mascotState: "normal",
+  timers: [],
 
   // 5 mẫu câu hỏi tiếng Việt thân thiện của cô giáo
   VI_QUESTIONS: [
@@ -651,8 +652,8 @@ const QuizScreen = {
           </div>
         </div>
 
-        <!-- TẦNG 3: LƯỚI 4 Ô CHỮ NHẬT TO (GRID 2x2) VỪA KHÍT MÀN HÌNH IPAD & ĐIỆN THOẠI -->
-        <div id="quiz-grid" class="grid grid-cols-2 grid-rows-2 gap-3 sm:gap-4 md:gap-5 flex-1 w-full my-1 sm:my-2">
+        <!-- TẦNG 3: LƯỚI 4 Ô CHỮ NHẬT TO (GRID 2x2) VỪA KHÍT MÀN HÌNH 720P & ĐIỆN THOẠI -->
+        <div id="quiz-grid" class="grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3.5 flex-1 w-full my-1">
           <!-- 4 Ô đáp án được chèn động -->
         </div>
 
@@ -863,14 +864,14 @@ const QuizScreen = {
     if (gridEl) {
       gridEl.innerHTML = this.options.map((opt, idx) => {
         const visualContent = opt.image_url ? `
-          <div class="w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-white p-1 flex items-center justify-center relative mb-1.5 shadow-inner border border-slate-100">
+          <div class="w-full h-28 sm:h-36 md:h-40 rounded-2xl overflow-hidden bg-white p-1 flex items-center justify-center relative mb-1 shadow-inner border border-slate-100">
             <img src="${opt.image_url}" alt="${opt.en}" class="w-full h-full object-contain rounded-2xl transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div style="display:none;" class="w-full h-full items-center justify-center text-7xl md:text-8xl filter drop-shadow-sm">
+            <div style="display:none;" class="w-full h-full items-center justify-center text-6xl md:text-7xl filter drop-shadow-sm">
               ${opt.visual}
             </div>
           </div>
         ` : `
-          <div class="w-full h-44 sm:h-48 md:h-52 flex items-center justify-center text-7xl sm:text-8xl md:text-9xl filter drop-shadow-sm group-hover:scale-110 transition-transform mb-1.5">
+          <div class="w-full h-28 sm:h-36 md:h-40 flex items-center justify-center text-6xl sm:text-7xl md:text-8xl filter drop-shadow-sm group-hover:scale-110 transition-transform mb-1">
             ${opt.visual}
           </div>
         `;
@@ -878,9 +879,9 @@ const QuizScreen = {
         return `
           <button type="button" id="quiz-card-${idx}" onclick="QuizScreen.handleSelect('${opt.id}', 'quiz-card-${idx}')"
                aria-label="Hình ${opt.en}, nghĩa là ${opt.vi}"
-               class="group w-full bg-white rounded-[2rem] border-4 border-slate-100 hover:border-amber-300 focus-visible:ring-4 focus-visible:ring-amber-400 shadow-md active:scale-95 transition-all duration-150 cursor-pointer flex flex-col items-center justify-center p-2 sm:p-2.5 text-center overflow-hidden">
+               class="group w-full bg-white rounded-[1.5rem] border-4 border-slate-100 hover:border-amber-300 focus-visible:ring-4 focus-visible:ring-amber-400 shadow-md active:scale-95 transition-all duration-150 cursor-pointer flex flex-col items-center justify-center p-1.5 sm:p-2 text-center overflow-hidden">
             ${visualContent}
-            <span class="text-lg sm:text-xl md:text-2xl font-black text-slate-800 capitalize leading-tight">
+            <span class="text-base sm:text-lg md:text-xl font-black text-slate-800 capitalize leading-tight">
               ${opt.en}
             </span>
           </button>
@@ -892,7 +893,7 @@ const QuizScreen = {
     this.playQuestionPrompt();
 
     // ĐÓN ĐẦU ỐNG DẪN: Trong lúc bé đang nhìn 4 thẻ và tìm hình, nạp trước câu tiếp theo (N+1)!
-    setTimeout(() => {
+    this.addTimer(() => {
       if (!this.nextQuestionData) {
         this.nextQuestionData = this.prepareQuestionData();
       }
@@ -1094,7 +1095,9 @@ const QuizScreen = {
       const elapsed = Date.now() - startTime;
       const remainingWait = Math.max(0, 1500 - elapsed);
 
-      setTimeout(() => {
+      this.addTimer(() => {
+        const quizEl = document.getElementById("screen-quiz");
+        if (quizEl && quizEl.classList.contains("hidden")) return;
         this.currentStageQuestion++;
         if (this.currentStageQuestion >= this.stageTotalQuestions) {
           this.showStageCompletionModal();
@@ -1120,7 +1123,7 @@ const QuizScreen = {
 
       if (cardEl) {
         cardEl.classList.add("shake-box", "border-rose-300");
-        setTimeout(() => {
+        this.addTimer(() => {
           cardEl.classList.remove("shake-box", "border-rose-300");
         }, 500);
       }
@@ -1146,6 +1149,31 @@ const QuizScreen = {
 
       // MỞ KHÓA LẠI SAU KHI CÔ ĐỘNG VIÊN XONG ĐỂ BÉ CHỌN TIẾP
       this.isLocked = false;
+    }
+  },
+
+  addTimer(fn, ms) {
+    const id = setTimeout(() => {
+      this.timers = this.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    this.timers.push(id);
+    return id;
+  },
+
+  clearTimers() {
+    if (Array.isArray(this.timers)) {
+      this.timers.forEach(id => clearTimeout(id));
+      this.timers = [];
+    }
+  },
+
+  // Dọn dẹp timer & âm thanh khi rời màn hình Quiz
+  cleanup() {
+    this.isLocked = false;
+    this.clearTimers();
+    if (window.AppState && typeof AppState.stopAudio === "function") {
+      AppState.stopAudio();
     }
   }
 };

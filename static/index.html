@@ -50,7 +50,7 @@
   <div id="start-overlay" class="fixed inset-0 z-50 bg-gradient-to-br from-amber-400 via-amber-300 to-yellow-200 flex flex-col items-center justify-center p-6 select-none" role="dialog" aria-modal="true" aria-labelledby="start-title">
     <div class="bg-white/95 backdrop-blur-md rounded-[3rem] p-8 md:p-10 max-w-lg w-full shadow-2xl border-4 border-amber-200 flex flex-col items-center text-center">
       <div class="text-7xl md:text-8xl mb-4" aria-hidden="true">🥑🌟</div>
-      <h1 id="start-title" class="text-3xl md:text-4xl font-black text-slate-800 mb-2">Tiếng Anh Cùng Cô</h1>
+      <h2 id="start-title" class="text-3xl md:text-4xl font-black text-slate-800 mb-2">Tiếng Anh Cùng Cô</h2>
       <p class="text-lg font-bold text-slate-600 mb-8">Bé Đậu sẵn sàng vui học cùng cô chưa nào?</p>
       <button onclick="unlockAudioAndStart()" aria-label="Bắt đầu buổi học cùng cô" class="w-full py-5 px-6 rounded-3xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-black text-xl md:text-2xl shadow-xl shadow-amber-300/60 border-2 border-white flex items-center justify-center gap-3 transition-all cursor-pointer">
         <span>Chạm để bắt đầu cùng cô! 🚀</span>
@@ -66,9 +66,9 @@
         🥑
       </div>
       <div class="flex flex-col">
-        <span class="font-extrabold text-base sm:text-lg text-slate-800 tracking-tight flex items-center gap-1">
+        <h1 class="font-extrabold text-base sm:text-lg text-slate-800 tracking-tight flex items-center gap-1">
           Chào Bé Đậu! 🌟
-        </span>
+        </h1>
         <div class="flex items-center gap-2">
           <div class="flex items-center gap-1 bg-yellow-100/90 text-yellow-800 font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-full w-fit shadow-inner" aria-label="Tổng số sao của bé">
             <span aria-hidden="true">⭐</span>
@@ -121,13 +121,13 @@
       <!-- Đố vui nhận diện hình ảnh & từ vựng -->
     </section>
 
-    <!-- 4. Màn hình Đua Xe Từ Vựng (Khóa cuộn trong game đua xe) -->
-    <section id="screen-racer" class="hidden w-full h-[calc(100vh-5.5rem)] min-h-[520px] flex flex-col overflow-hidden touch-none">
+    <!-- 4. Màn hình Đua Xe Từ Vựng (Cho phép cuộn dọc tự nhiên trên cảm ứng) -->
+    <section id="screen-racer" class="hidden w-full min-h-[calc(100vh-5.5rem)] flex flex-col overflow-y-auto touch-pan-y">
       <!-- Trò chơi đua xe tương tác hứng sao -->
     </section>
 
     <!-- 5. Màn hình Phi Thuyền Phá Thiên Thạch -->
-    <section id="screen-blaster" class="screen hidden w-full h-[calc(100vh-5.5rem)] min-h-[520px] flex flex-col overflow-hidden touch-none">
+    <section id="screen-blaster" class="screen hidden w-full min-h-[calc(100vh-5.5rem)] flex flex-col overflow-y-auto touch-pan-y">
       <!-- Trò chơi Phi Thuyền Phá Thiên Thạch -->
     </section>
 

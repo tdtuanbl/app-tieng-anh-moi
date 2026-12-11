@@ -1213,16 +1213,22 @@ const LearnScreen = {
       .trim();
   },
 
-  // Quy đổi ngữ âm gần đúng cho giọng trẻ em Việt 5 tuổi (nuốt âm cuối / phụ âm gần giống)
+  // Quy đổi ngữ âm gần đúng cho giọng trẻ em Việt 5 tuổi (không xét trọng âm, nới lỏng nuốt âm cuối)
   phoneticNormalizeForChild(text) {
     if (!text) return "";
     return text
       .replace(/ph/g, "f")
+      .replace(/th/g, "t")
+      .replace(/sh/g, "s")
       .replace(/ck/g, "k")
       .replace(/[cq]/g, "k")
       .replace(/tr/g, "ch")
       .replace(/ee|ea/g, "i")
       .replace(/oo/g, "u")
+      .replace(/v/g, "b")
+      .replace(/z/g, "s")
+      .replace(/j/g, "d")
+      .replace(/\b([a-z]{2,})e\b/g, "$1")
       .replace(/([a-z])\1+/g, "$1")
       .trim();
   },
@@ -1255,8 +1261,13 @@ const LearnScreen = {
     const spoken = this.normalizeSpeechText(spokenRaw);
     if (!target || !spoken) return 0;
 
-    // 1. Khớp trực tiếp hoặc nằm trọn vẹn trong câu bé nói (vd: "a red car")
+    // 1. Khớp trực tiếp, gộp liền không dấu cách, hoặc nằm trọn vẹn trong câu bé nói (vd: "a red car", "firetruck")
     if (spoken === target) return 100;
+    const compactTarget = target.replace(/\s+/g, "");
+    const compactSpoken = spoken.replace(/\s+/g, "");
+    if (compactTarget && compactSpoken && (compactSpoken === compactTarget || compactSpoken.includes(compactTarget))) {
+      return 100;
+    }
     const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const targetRegex = new RegExp(`(^|\\s)${escapedTarget}(\\s|$)`);
     if (targetRegex.test(spoken)) return 100;
@@ -1270,10 +1281,13 @@ const LearnScreen = {
       if (homophones.includes(w)) return 85;
     }
 
-    // Với từ ghép nhiều âm tiết (vd: "fire truck", "police car"), chấm trung bình từng từ thành phần
+    let bestScore = 0;
+
+    // Với từ ghép nhiều âm tiết (vd: "fire truck", "police car"), khớp được từ khóa chính hoặc trung bình >= 50% là đạt
     const targetWords = target.split(" ").filter(Boolean);
-    if (targetWords.length > 1 && spokenWords.length >= targetWords.length) {
+    if (targetWords.length > 1 && spokenWords.length >= 1) {
       let sumWordScore = 0;
+      let maxKeywordScore = 0;
       for (let i = 0; i < targetWords.length; i++) {
         const tw = targetWords[i];
         let bestWordMatch = 0;
@@ -1281,15 +1295,32 @@ const LearnScreen = {
           bestWordMatch = Math.max(bestWordMatch, this.scoreSingleTranscript(tw, sw));
         }
         sumWordScore += bestWordMatch;
+        if (tw.length >= 2) {
+          maxKeywordScore = Math.max(maxKeywordScore, bestWordMatch);
+        }
       }
       const avgMultiWordScore = Math.round(sumWordScore / targetWords.length);
-      if (avgMultiWordScore >= 60) return avgMultiWordScore;
+      if (spokenWords.length >= targetWords.length && avgMultiWordScore >= 50) return avgMultiWordScore;
+      if (maxKeywordScore >= 70) {
+        bestScore = Math.max(bestScore, 60);
+      }
     }
 
-    // 3. Khoảng cách Levenshtein chuẩn hóa trên chuỗi gốc
+    // 3. Khoảng cách Levenshtein chuẩn hóa trên chuỗi gốc & nới lỏng nuốt âm cuối cho từ ngắn
     const maxLen = Math.max(target.length, spoken.length);
     const dist = this.levenshteinDistance(target, spoken);
-    let bestScore = Math.max(0, Math.round((1 - dist / maxLen) * 100));
+    bestScore = Math.max(bestScore, Math.round((1 - dist / maxLen) * 100));
+
+    if (targetWords.length === 1 && target.length >= 3) {
+      for (const sw of spokenWords) {
+        if (sw.length >= 2 && (target.startsWith(sw) || sw.startsWith(target))) {
+          const overlapRatio = Math.min(target.length, sw.length) / Math.max(target.length, sw.length);
+          if (overlapRatio >= 0.5) {
+            bestScore = Math.max(bestScore, 65);
+          }
+        }
+      }
+    }
 
     // Trường hợp bé nói thêm từ đệm với từ đơn (vd: "it dog") -> chấm từng từ con
     if (targetWords.length === 1 && spokenWords.length > 1) {
@@ -1300,15 +1331,15 @@ const LearnScreen = {
       }
     }
 
-    // 4. Khoảng cách Levenshtein trên dạng ngữ âm đơn giản hóa cho trẻ 5 tuổi
+    // 4. Khoảng cách Levenshtein trên dạng ngữ âm đơn giản hóa cho trẻ 5 tuổi (không phạt * 90)
     const pTarget = this.phoneticNormalizeForChild(target);
     const pSpoken = this.phoneticNormalizeForChild(spoken);
     if (pTarget && pSpoken) {
       if (pTarget === pSpoken) {
-        bestScore = Math.max(bestScore, 82);
+        bestScore = Math.max(bestScore, 85);
       } else {
         const pDist = this.levenshteinDistance(pTarget, pSpoken);
-        const pScore = Math.max(0, Math.round((1 - pDist / Math.max(pTarget.length, pSpoken.length)) * 90));
+        const pScore = Math.max(0, Math.round((1 - pDist / Math.max(pTarget.length, pSpoken.length)) * 100));
         bestScore = Math.max(bestScore, pScore);
       }
     }
@@ -1333,23 +1364,29 @@ const LearnScreen = {
     return { bestScore, bestTranscript };
   },
 
-  // Khóa / mở khóa 5 nút điều hướng & xác nhận tùy theo ngưỡng >= 70% (kèm nút dự phòng cho bố mẹ)
+  // Khóa / mở khóa nút xác nhận & chuyển từ (luôn mở khóa nút Chủ đề & Trang chủ để bé/bố mẹ thoát bất kỳ lúc nào)
   updateNavigationLockUI() {
     const isLocked = !this.isPronunciationPassed;
     const navIds = [
       "btn-confirm-correct",
       "btn-prev-word",
-      "btn-next-word",
-      "btn-learn-topics",
-      "btn-home"
+      "btn-next-word"
     ];
-    const learnScreenEl = document.getElementById("screen-learn");
-    const isLearnActive = !!(learnScreenEl && !learnScreenEl.classList.contains("hidden"));
+    const alwaysUnlockedIds = ["btn-learn-topics", "btn-home"];
+
+    alwaysUnlockedIds.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.disabled = false;
+      btn.classList.remove("opacity-40", "pointer-events-none", "cursor-not-allowed");
+      const lockBadge = btn.querySelector("[data-lock-badge]");
+      if (lockBadge) lockBadge.classList.add("hidden");
+    });
 
     navIds.forEach(id => {
       const btn = document.getElementById(id);
       if (!btn) return;
-      const shouldLock = id === "btn-home" ? (isLocked && isLearnActive) : isLocked;
+      const shouldLock = isLocked;
       btn.disabled = shouldLock;
       if (shouldLock) {
         btn.classList.add("opacity-40", "pointer-events-none", "cursor-not-allowed");
@@ -1408,7 +1445,7 @@ const LearnScreen = {
     const state = this.speechFeedbackState;
     if (!state) {
       feedbackBox.className = "mt-2 w-full max-w-xl mx-auto text-center text-xs sm:text-sm font-bold text-slate-500";
-      feedbackBox.innerHTML = `<span>🔒 Đậu hãy chạm <strong>"🎙️ Đậu nói thử nào!"</strong> và đọc đạt từ <strong>60%</strong> để mở khóa nút đi tiếp nhé!</span>`;
+      feedbackBox.innerHTML = `<span>🔒 Đậu hãy chạm <strong>"🎙️ Đậu nói thử nào!"</strong> và đọc đạt từ <strong>50%</strong> để mở khóa nút đi tiếp nhé!</span>`;
       return;
     }
 
@@ -1441,7 +1478,7 @@ const LearnScreen = {
       const score = typeof state.score === "number" ? state.score : 0;
       feedbackBox.className = "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold flex flex-col items-center gap-1.5 shadow-sm";
       feedbackBox.innerHTML = `
-        <span>🔄 Mới đạt ${score}% (cần 60%) — Đậu đọc lại to và rõ hơn nhé!</span>
+        <span>🔄 Mới đạt ${score}% (cần 50%) — Đậu đọc lại to và rõ hơn nhé!</span>
         <div class="w-48 sm:w-64 h-2 bg-amber-200/80 rounded-full overflow-hidden">
           <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-300" style="width: ${Math.max(4, score)}%"></div>
         </div>
@@ -1710,14 +1747,14 @@ const LearnScreen = {
     }
   },
 
-  // Phân nhánh kết quả chấm điểm phát âm (>= 60% vs < 60%)
+  // Phân nhánh kết quả chấm điểm phát âm (>= 50% vs < 50% chuẩn bé 5 tuổi)
   handleSpeechEvaluationResult(alternatives) {
     const word = this.words[this.currentIndex];
     if (!word) return;
 
     const { bestScore, bestTranscript } = this.evaluatePronunciation(word.en, alternatives);
 
-    if (bestScore >= 60) {
+    if (bestScore >= 50) {
       const shouldAutoConfirm = !this.isPronunciationPassed && !this.isConfirmingFromSpeech;
       this.isPronunciationPassed = true;
       this.speechFeedbackState = { type: "success", score: bestScore, text: bestTranscript };
@@ -1936,8 +1973,8 @@ const LearnScreen = {
 
         <!-- 2. THẺ FLASHCARD 3D TƯƠNG TÁC (3D FLIP CARD) -->
         <div class="flex-1 flex flex-col items-center justify-center my-0.5 sm:my-1 w-full px-2">
-          <div id="flashcard-wrap" class="flashcard-3d-wrap w-full max-w-xs sm:max-w-md h-[285px] sm:h-[325px] md:h-[340px] mx-auto cursor-pointer select-none">
-            <div id="flashcard-inner" class="flashcard-3d-inner ${this.isFlipped ? 'is-flipped' : ''}" onclick="LearnScreen.toggleFlip()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();LearnScreen.toggleFlip();}" aria-label="Thẻ học từ vựng ${word.en}">
+          <div id="flashcard-wrap" class="flashcard-3d-wrap w-full max-w-xs sm:max-w-md h-[245px] sm:h-[275px] md:h-[290px] mx-auto cursor-pointer select-none">
+            <div id="flashcard-inner" class="flashcard-3d-inner ${this.isFlipped ? 'is-flipped' : ''}" onclick="LearnScreen.toggleFlip()">
               
               <!-- MẶT TRƯỚC (ĐOÁN HÌNH - BẬT PHẢN XẠ NHỚ TỪ) -->
               <div class="flashcard-face flashcard-front bg-white rounded-[2.25rem] p-3 sm:p-4 shadow-xl border-4 border-amber-200 hover:border-amber-300 flex flex-col items-center justify-between text-center transition-all duration-300 hover:scale-[1.01] active:scale-95">
@@ -1947,19 +1984,19 @@ const LearnScreen = {
                     <span>❓</span>
                     <span>Đậu đoán xem gì nào?</span>
                   </span>
-                  <span class="w-8 h-8 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-sm shadow-inner" title="Chạm để lật">🔄</span>
+                  <button type="button" onclick="event.stopPropagation(); LearnScreen.toggleFlip()" aria-label="Lật thẻ học từ vựng ${word.en}" class="w-8 h-8 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 flex items-center justify-center text-sm shadow-inner cursor-pointer" title="Chạm để lật">🔄</button>
                 </div>
 
                 <!-- Khung hình ảnh thật cỡ lớn sắc nét -->
                 ${word.image_url ? `
-                  <div class="w-36 h-36 sm:w-44 sm:h-44 my-auto rounded-3xl overflow-hidden shadow-inner border border-slate-100 bg-slate-50/50 p-1.5 flex items-center justify-center relative">
+                  <div class="w-28 h-28 sm:w-36 sm:h-36 my-auto rounded-3xl overflow-hidden shadow-inner border border-slate-100 bg-slate-50/50 p-1.5 flex items-center justify-center relative">
                     <img src="${word.image_url}" alt="${word.en}" class="w-full h-full object-contain rounded-2xl transition-transform duration-300 hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                    <div style="display:none;" class="w-full h-full items-center justify-center text-6xl sm:text-7xl filter drop-shadow-md" aria-hidden="true">
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-5xl sm:text-6xl filter drop-shadow-md" aria-hidden="true">
                       ${word.visual}
                     </div>
                   </div>
                 ` : `
-                  <div class="w-36 h-36 sm:w-44 sm:h-44 my-auto flex items-center justify-center text-6xl sm:text-7xl filter drop-shadow-md hover:scale-110 transition-transform" aria-hidden="true">
+                  <div class="w-28 h-28 sm:w-36 sm:h-36 my-auto flex items-center justify-center text-5xl sm:text-6xl filter drop-shadow-md hover:scale-110 transition-transform" aria-hidden="true">
                     ${word.visual}
                   </div>
                 `}

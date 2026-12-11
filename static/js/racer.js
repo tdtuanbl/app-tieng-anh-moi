@@ -898,30 +898,30 @@ const RacerScreen = {
         </div>
 
         <!-- MODAL GARA CHỌN XE ĐẦU MÀN CHƠI & ĐỔI XE -->
-        <div id="racer-garage-modal" onclick="if(event.target === this) RacerScreen.closeGarage()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 transition-opacity duration-300 hidden">
-          <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-amber-300 p-4 md:p-6 flex flex-col items-center max-h-[92vh] overflow-y-auto relative">
+        <div id="racer-garage-modal" onclick="if(event.target === this) RacerScreen.closeGarage()" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 transition-opacity duration-300 hidden">
+          <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-amber-300 p-3 md:p-4 flex flex-col items-center max-h-[94vh] overflow-y-auto relative">
             <!-- Nút đóng Gara (✖) to rõ ở góc trên bên phải -->
-            <button id="btn-close-garage" onclick="RacerScreen.closeGarage()" aria-label="Đóng Gara hoặc quay về Trang chủ" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-black text-lg sm:text-xl flex items-center justify-center transition-all shadow-sm border border-slate-200 hover:border-rose-300 active:scale-90 cursor-pointer z-10">
+            <button id="btn-close-garage" onclick="RacerScreen.closeGarage()" aria-label="Đóng Gara hoặc quay về Trang chủ" class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-black text-base sm:text-lg flex items-center justify-center transition-all shadow-sm border border-slate-200 hover:border-rose-300 active:scale-90 cursor-pointer z-10">
               <span aria-hidden="true">✖</span>
             </button>
 
             <!-- Tiêu đề Gara -->
-            <div class="text-center mb-3">
-              <h2 class="text-2xl md:text-3xl font-black text-slate-800 flex items-center justify-center gap-2">
+            <div class="text-center mb-2">
+              <h2 class="text-xl md:text-2xl font-black text-slate-800 flex items-center justify-center gap-2">
                 <span>🚗</span>
                 <span>GARA XE CỦA BÉ ĐẬU</span>
                 <span>🏁</span>
               </h2>
-              <p class="text-slate-500 font-bold text-xs md:text-sm mt-0.5">Đậu chạm chọn chiếc xe con thích để xuất phát nhé!</p>
+              <p class="text-slate-500 font-bold text-xs mt-0.5">Đậu chạm chọn chiếc xe con thích để xuất phát nhé!</p>
             </div>
 
             <!-- Danh sách 4 loại xe (Grid 2x2) -->
-            <div id="garage-cards-container" class="grid grid-cols-2 gap-3 w-full mb-4">
+            <div id="garage-cards-container" class="grid grid-cols-2 gap-2 w-full mb-2.5">
               ${this.getGarageCardsHTML()}
             </div>
 
             <!-- Nút Xuất Phát -->
-            <button id="btn-racer-start" onclick="RacerScreen.confirmCarAndStart()" class="w-full py-3.5 md:py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-95 text-slate-900 font-black text-xl md:text-2xl shadow-lg border-2 border-white transition-all flex items-center justify-center gap-3">
+            <button id="btn-racer-start" onclick="RacerScreen.confirmCarAndStart()" class="w-full py-2.5 md:py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-95 text-slate-900 font-black text-lg md:text-xl shadow-lg border-2 border-white transition-all flex items-center justify-center gap-2.5 shrink-0 cursor-pointer">
               <span>🏁</span>
               <span>XUẤT PHÁT ĐUA XE!</span>
               <span>🏎️💨</span>
@@ -946,21 +946,21 @@ const RacerScreen = {
           : "border-amber-300 bg-gradient-to-r from-amber-50/90 to-yellow-50/80 hover:bg-amber-100/80 shadow-sm";
 
         return `
-          <div onclick="RacerScreen.selectCar('${car.id}')" class="col-span-2 garage-car-card cursor-pointer rounded-2xl border-2 p-3 flex items-center justify-between transition-all duration-200 relative ${activeClass}" id="car-card-${car.id}">
-            <div class="h-28 md:h-32 w-24 md:w-28 shrink-0 flex items-center justify-center p-1">
+          <button type="button" onclick="RacerScreen.selectCar('${car.id}')" aria-pressed="${isSelected}" aria-label="Chọn ${car.nameVi} (${car.nameEn})" class="col-span-2 garage-car-card cursor-pointer rounded-2xl border-2 p-2 flex items-center justify-between transition-all duration-200 relative w-full ${activeClass}" id="car-card-${car.id}">
+            <div class="h-16 md:h-20 w-16 md:w-20 shrink-0 flex items-center justify-center p-0.5">
               ${car.renderSVG()}
             </div>
-            <div class="flex-1 ml-3 text-left">
+            <div class="flex-1 ml-2.5 text-left">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[11px] md:text-xs bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full font-black shadow-xs">⭐ Siêu đặc biệt</span>
-                ${isSelected ? '<span class="bg-emerald-500 text-white text-[10px] md:text-xs px-2.5 py-0.5 rounded-full font-black shadow-xs">Đang chọn</span>' : ''}
+                <span class="text-[11px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-black shadow-xs">⭐ Siêu đặc biệt</span>
+                ${isSelected ? '<span class="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black shadow-xs">Đang chọn</span>' : ''}
               </div>
-              <div class="font-black text-slate-900 text-base md:text-lg mt-1 flex items-center gap-1.5">
+              <div class="font-black text-slate-900 text-sm md:text-base mt-0.5 flex items-center gap-1.5">
                 <span>${car.nameVi}</span>
               </div>
-              <p class="text-xs font-bold text-slate-600 mt-0.5">Bé Đậu đạp xe chở em cùng đua tài hứng sao!</p>
+              <p class="text-[11px] font-bold text-slate-600">Bé Đậu đạp xe chở em cùng đua tài hứng sao!</p>
             </div>
-          </div>
+          </button>
         `;
       }
 
@@ -969,18 +969,18 @@ const RacerScreen = {
         : "border-slate-200 bg-slate-50/80 hover:bg-slate-100";
 
       return `
-        <div onclick="RacerScreen.selectCar('${car.id}')" class="garage-car-card cursor-pointer rounded-2xl border-2 p-2.5 flex flex-col items-center justify-between transition-all duration-200 ${activeClass}" id="car-card-${car.id}">
-          <div class="w-full h-28 md:h-32 flex items-center justify-center p-1 relative">
-            <div class="w-20 md:w-24 h-full flex items-center justify-center">
+        <button type="button" onclick="RacerScreen.selectCar('${car.id}')" aria-pressed="${isSelected}" aria-label="Chọn ${car.nameVi} (${car.nameEn})" class="garage-car-card cursor-pointer rounded-2xl border-2 p-2 flex flex-col items-center justify-between transition-all duration-200 w-full ${activeClass}" id="car-card-${car.id}">
+          <div class="w-full h-16 md:h-20 flex items-center justify-center p-0.5 relative">
+            <div class="w-14 md:w-16 h-full flex items-center justify-center">
               ${car.renderSVG()}
             </div>
-            ${isSelected ? '<span class="absolute top-1 right-1 bg-amber-400 text-slate-900 text-[10px] md:text-xs px-2 py-0.5 rounded-full font-black shadow-sm">Đang chọn</span>' : ''}
+            ${isSelected ? '<span class="absolute top-0.5 right-0.5 bg-amber-400 text-slate-900 text-[10px] px-1.5 py-0.5 rounded-full font-black shadow-sm">Đang chọn</span>' : ''}
           </div>
-          <div class="text-center mt-1 w-full">
-            <div class="font-black text-slate-800 text-sm md:text-base">${car.nameVi}</div>
-            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">${car.nameEn}</div>
+          <div class="text-center mt-0.5 w-full">
+            <div class="font-black text-slate-800 text-xs md:text-sm">${car.nameVi}</div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">${car.nameEn}</div>
           </div>
-        </div>
+        </button>
       `;
     }).join("");
   },

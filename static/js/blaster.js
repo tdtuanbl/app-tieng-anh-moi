@@ -535,6 +535,8 @@ const BlasterScreen = {
 
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Rec) {
+      this.failCount = Math.max(this.failCount, 3);
+      this.updateAssistButtonUI();
       this.setBanner("⚠️ Trình duyệt chưa hỗ trợ Micro — dùng nút ⚡ Bắn trợ giúp nhé!");
       return;
     }
@@ -554,7 +556,7 @@ const BlasterScreen = {
     let hasHandledError = false;
     let latestInterimAlts = [];
 
-    const evaluateAndHandleAlts = (alts) => {
+    const scoreBestAlts = (alts) => {
       let evalRes = { bestScore: 0, bestTranscript: alts[0] || "" };
       const topAlts = Array.isArray(alts) ? alts.slice(0, 10) : [];
       if (window.LearnScreen && typeof LearnScreen.evaluatePronunciation === "function") {
@@ -568,9 +570,12 @@ const BlasterScreen = {
         });
         evalRes = { bestScore: best, bestTranscript: bestTxt };
       }
+      return Math.round(evalRes.bestScore || 0);
+    };
 
-      const score = Math.round(evalRes.bestScore || 0);
-      if (score >= 60) {
+    const evaluateAndHandleAlts = (alts) => {
+      const score = scoreBestAlts(alts);
+      if (score >= 50) {
         this.combo += 1;
         this.updateComboUI();
         this.setBanner(`🎯 ${score}% — Chuẩn rồi! Phóng đạn ${this.combo >= 3 ? "Cầu Vồng" : "Plasma"}!`);
@@ -632,6 +637,23 @@ const BlasterScreen = {
         if (lastResult.isFinal === false) {
           if (alts.length > 0) {
             latestInterimAlts = alts;
+            if (scoreBestAlts(alts) >= 50) {
+              hasHandledResult = true;
+              if (this.speechTimeoutTimer) {
+                clearTimeout(this.speechTimeoutTimer);
+                this.speechTimeoutTimer = null;
+              }
+              this.isListening = false;
+              if (this.speechRecognition === rec) this.speechRecognition = null;
+              this.updateMicButtonUI(false);
+              try { rec.stop(); } catch (e) {}
+              if (window.AppState && typeof AppState.restoreAfterSpeechRecognition === "function") {
+                await AppState.restoreAfterSpeechRecognition(appSessionId);
+              }
+              if (sessionId !== this.speechSessionId || !this.isActive) return;
+              evaluateAndHandleAlts(alts);
+              return;
+            }
             this.setBanner(`🔊 Cô nghe thoáng qua: "${alts[0]}"...`);
           }
           return;
@@ -675,13 +697,19 @@ const BlasterScreen = {
 
         const errCode = event && event.error ? event.error : "unknown";
         if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+          this.failCount = Math.max(this.failCount, 3);
+          this.updateAssistButtonUI();
           this.setBanner("🔒 Chưa bật quyền Micro — Bố mẹ cấp quyền hoặc nhấn ⚡ Bắn trợ giúp nhé!");
         } else if (latestInterimAlts.length > 0 && errCode !== "aborted") {
           hasHandledResult = true;
           evaluateAndHandleAlts(latestInterimAlts);
         } else if (errCode === "no-speech") {
+          this.failCount += 1;
+          this.updateAssistButtonUI();
           this.setBanner("🤫 Cô chưa nghe rõ — Đậu chạm Micro và đọc to hơn chút nhé!");
         } else if (errCode !== "aborted") {
+          this.failCount += 1;
+          this.updateAssistButtonUI();
           this.setBanner("🎙️ Sóng vũ trụ hơi nhiễu — Đậu chạm Micro đọc lại nhé!");
         }
       };
@@ -707,6 +735,8 @@ const BlasterScreen = {
             evaluateAndHandleAlts(latestInterimAlts);
             return;
           }
+          this.failCount += 1;
+          this.updateAssistButtonUI();
           this.setBanner("🤫 Cô chưa nghe thấy tiếng Đậu — Con chạm Micro đọc lại nhé!");
         }
       };
