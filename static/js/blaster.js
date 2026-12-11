@@ -191,7 +191,7 @@ const BlasterScreen = {
     const topicTitle = (this.topic && this.topic.title) || "Vũ trụ Từ vựng";
 
     container.innerHTML = `
-      <div class="w-full h-full flex flex-col justify-between rounded-[2rem] bg-gradient-to-b from-[#0B1026] via-[#131C42] to-[#1B234A] border-4 border-indigo-400/30 shadow-2xl overflow-hidden relative select-none">
+      <div class="w-full flex-1 flex flex-col justify-between rounded-[2rem] bg-gradient-to-b from-[#0B1026] via-[#131C42] to-[#1B234A] border-4 border-indigo-400/30 shadow-2xl overflow-hidden relative select-none">
         
         <!-- 1. THANH TRÊN: VỀ NHÀ, CHỦ ĐỀ & 5 VIÊN PHA LÊ TIẾN ĐỘ -->
         <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-slate-950/85 border-b border-indigo-400/20 shrink-0">

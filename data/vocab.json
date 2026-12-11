@@ -11,217 +11,372 @@
           "en": "dog",
           "vi": "con chó",
           "visual": "🐶",
-          "image_url": "/static/images/dog.jpg"
+          "image_url": "/static/images/dog.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dog!",
+            "vi": "Đây là gì? — Đây là con chó!"
+          }
         },
         {
           "id": "cat",
           "en": "cat",
           "vi": "con mèo",
           "visual": "🐱",
-          "image_url": "/static/images/cat.jpg"
+          "image_url": "/static/images/cat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cat!",
+            "vi": "Đây là gì? — Đây là con mèo!"
+          }
         },
         {
           "id": "duck",
           "en": "duck",
           "vi": "con vịt",
           "visual": "🦆",
-          "image_url": "/static/images/duck.jpg"
+          "image_url": "/static/images/duck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a duck!",
+            "vi": "Đây là gì? — Đây là con vịt!"
+          }
         },
         {
           "id": "chicken",
           "en": "chicken",
           "vi": "con gà",
           "visual": "🐔",
-          "image_url": "/static/images/chicken.jpg"
+          "image_url": "/static/images/chicken.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a chicken!",
+            "vi": "Đây là gì? — Đây là con gà!"
+          }
         },
         {
           "id": "pig",
           "en": "pig",
           "vi": "con heo",
           "visual": "🐷",
-          "image_url": "/static/images/pig.jpg"
+          "image_url": "/static/images/pig.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pig!",
+            "vi": "Đây là gì? — Đây là con heo!"
+          }
         },
         {
           "id": "cow",
           "en": "cow",
           "vi": "con bò",
           "visual": "🐮",
-          "image_url": "/static/images/cow.jpg"
+          "image_url": "/static/images/cow.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cow!",
+            "vi": "Đây là gì? — Đây là con bò!"
+          }
         },
         {
           "id": "horse",
           "en": "horse",
           "vi": "con ngựa",
           "visual": "🐴",
-          "image_url": "/static/images/horse.jpg"
+          "image_url": "/static/images/horse.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a horse!",
+            "vi": "Đây là gì? — Đây là con ngựa!"
+          }
         },
         {
           "id": "goat",
           "en": "goat",
           "vi": "con dê",
           "visual": "🐐",
-          "image_url": "/static/images/goat.jpg"
+          "image_url": "/static/images/goat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a goat!",
+            "vi": "Đây là gì? — Đây là con dê!"
+          }
         },
         {
           "id": "rabbit",
           "en": "rabbit",
           "vi": "con thỏ",
           "visual": "🐰",
-          "image_url": "/static/images/rabbit.jpg"
+          "image_url": "/static/images/rabbit.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a rabbit!",
+            "vi": "Đây là gì? — Đây là con thỏ!"
+          }
         },
         {
           "id": "bird",
           "en": "bird",
           "vi": "con chim",
           "visual": "🐦",
-          "image_url": "/static/images/bird.jpg"
+          "image_url": "/static/images/bird.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bird!",
+            "vi": "Đây là gì? — Đây là con chim!"
+          }
         },
         {
           "id": "fish",
           "en": "fish",
           "vi": "con cá",
           "visual": "🐟",
-          "image_url": "/static/images/fish.jpg"
+          "image_url": "/static/images/fish.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a fish!",
+            "vi": "Đây là gì? — Đây là con cá!"
+          }
         },
         {
           "id": "mouse",
           "en": "mouse",
           "vi": "con chuột",
           "visual": "🐭",
-          "image_url": "/static/images/mouse.jpg"
+          "image_url": "/static/images/mouse.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a mouse!",
+            "vi": "Đây là gì? — Đây là con chuột!"
+          }
         },
         {
           "id": "elephant",
           "en": "elephant",
           "vi": "con voi",
           "visual": "🐘",
-          "image_url": "/static/images/elephant.jpg"
+          "image_url": "/static/images/elephant.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an elephant!",
+            "vi": "Đây là gì? — Đây là con voi!"
+          }
         },
         {
           "id": "lion",
           "en": "lion",
           "vi": "con sư tử",
           "visual": "🦁",
-          "image_url": "/static/images/lion.jpg"
+          "image_url": "/static/images/lion.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a lion!",
+            "vi": "Đây là gì? — Đây là con sư tử!"
+          }
         },
         {
           "id": "tiger",
           "en": "tiger",
           "vi": "con hổ",
           "visual": "🐯",
-          "image_url": "/static/images/tiger.jpg"
+          "image_url": "/static/images/tiger.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tiger!",
+            "vi": "Đây là gì? — Đây là con hổ!"
+          }
         },
         {
           "id": "bear",
           "en": "bear",
           "vi": "con gấu",
           "visual": "🐻",
-          "image_url": "/static/images/bear.jpg"
+          "image_url": "/static/images/bear.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bear!",
+            "vi": "Đây là gì? — Đây là con gấu!"
+          }
         },
         {
           "id": "monkey",
           "en": "monkey",
           "vi": "con khỉ",
           "visual": "🐵",
-          "image_url": "/static/images/monkey.jpg"
+          "image_url": "/static/images/monkey.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a monkey!",
+            "vi": "Đây là gì? — Đây là con khỉ!"
+          }
         },
         {
           "id": "giraffe",
           "en": "giraffe",
           "vi": "con hươu cao cổ",
           "visual": "🦒",
-          "image_url": "/static/images/giraffe.jpg"
+          "image_url": "/static/images/giraffe.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a giraffe!",
+            "vi": "Đây là gì? — Đây là con hươu cao cổ!"
+          }
         },
         {
           "id": "frog",
           "en": "frog",
           "vi": "con ếch",
           "visual": "🐸",
-          "image_url": "/static/images/frog.jpg"
+          "image_url": "/static/images/frog.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a frog!",
+            "vi": "Đây là gì? — Đây là con ếch!"
+          }
         },
         {
           "id": "snake",
           "en": "snake",
           "vi": "con rắn",
           "visual": "🐍",
-          "image_url": "/static/images/snake.jpg"
+          "image_url": "/static/images/snake.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a snake!",
+            "vi": "Đây là gì? — Đây là con rắn!"
+          }
         },
         {
           "id": "turtle",
           "en": "turtle",
           "vi": "con rùa",
           "visual": "🐢",
-          "image_url": "/static/images/turtle.jpg"
+          "image_url": "/static/images/turtle.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a turtle!",
+            "vi": "Đây là gì? — Đây là con rùa!"
+          }
         },
         {
           "id": "dolphin",
           "en": "dolphin",
           "vi": "cá heo",
           "visual": "🐬",
-          "image_url": "/static/images/dolphin.jpg"
+          "image_url": "/static/images/dolphin.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dolphin!",
+            "vi": "Đây là gì? — Đây là cá heo!"
+          }
         },
         {
           "id": "bee",
           "en": "bee",
           "vi": "con ong",
           "visual": "🐝",
-          "image_url": "/static/images/bee.jpg"
+          "image_url": "/static/images/bee.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bee!",
+            "vi": "Đây là gì? — Đây là con ong!"
+          }
         },
         {
           "id": "butterfly",
           "en": "butterfly",
           "vi": "con bướm",
           "visual": "🦋",
-          "image_url": "/static/images/butterfly.jpg"
+          "image_url": "/static/images/butterfly.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a butterfly!",
+            "vi": "Đây là gì? — Đây là con bướm!"
+          }
         },
         {
           "id": "crocodile",
           "en": "crocodile",
           "vi": "con cá sấu",
           "visual": "🐊",
-          "image_url": "/static/images/crocodile.jpg"
+          "image_url": "/static/images/crocodile.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a crocodile!",
+            "vi": "Đây là gì? — Đây là con cá sấu!"
+          }
         },
         {
           "id": "buffalo",
           "en": "buffalo",
           "vi": "con trâu",
           "visual": "🐃",
-          "image_url": "/static/images/buffalo.jpg"
+          "image_url": "/static/images/buffalo.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a buffalo!",
+            "vi": "Đây là gì? — Đây là con trâu!"
+          }
         },
         {
           "id": "sparrow",
           "en": "sparrow",
           "vi": "con chim sẻ",
           "visual": "🐦",
-          "image_url": "/static/images/sparrow.jpg"
+          "image_url": "/static/images/sparrow.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a sparrow!",
+            "vi": "Đây là gì? — Đây là con chim sẻ!"
+          }
         },
         {
           "id": "dragonfly",
           "en": "dragonfly",
           "vi": "con chuồn chuồn",
           "visual": "🦋",
-          "image_url": "/static/images/dragonfly.jpg"
+          "image_url": "/static/images/dragonfly.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dragonfly!",
+            "vi": "Đây là gì? — Đây là con chuồn chuồn!"
+          }
         },
         {
           "id": "ant",
           "en": "ant",
           "vi": "con kiến",
           "visual": "🐜",
-          "image_url": "/static/images/ant.jpg"
+          "image_url": "/static/images/ant.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an ant!",
+            "vi": "Đây là gì? — Đây là con kiến!"
+          }
         },
         {
           "id": "shrimp",
           "en": "shrimp",
           "vi": "con tôm",
           "visual": "🦐",
-          "image_url": "/static/images/shrimp.jpg"
+          "image_url": "/static/images/shrimp.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a shrimp!",
+            "vi": "Đây là gì? — Đây là con tôm!"
+          }
         },
         {
           "id": "crab",
           "en": "crab",
           "vi": "con cua",
           "visual": "🦀",
-          "image_url": "/static/images/crab.jpg"
+          "image_url": "/static/images/crab.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a crab!",
+            "vi": "Đây là gì? — Đây là con cua!"
+          }
         }
       ]
     },
@@ -236,294 +391,504 @@
           "en": "car",
           "vi": "xe ô tô",
           "visual": "🚗",
-          "image_url": "/static/images/car.jpg"
+          "image_url": "/static/images/car.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a car!",
+            "vi": "Đây là gì? — Đây là xe ô tô!"
+          }
         },
         {
           "id": "bus",
           "en": "bus",
           "vi": "xe buýt",
           "visual": "🚌",
-          "image_url": "/static/images/bus.jpg"
+          "image_url": "/static/images/bus.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bus!",
+            "vi": "Đây là gì? — Đây là xe buýt!"
+          }
         },
         {
           "id": "bicycle",
           "en": "bicycle",
           "vi": "xe đạp",
           "visual": "🚲",
-          "image_url": "/static/images/bicycle.jpg"
+          "image_url": "/static/images/bicycle.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bicycle!",
+            "vi": "Đây là gì? — Đây là xe đạp!"
+          }
         },
         {
           "id": "motorbike",
           "en": "motorbike",
           "vi": "xe máy",
           "visual": "🛵",
-          "image_url": "/static/images/motorbike.jpg"
+          "image_url": "/static/images/motorbike.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a motorbike!",
+            "vi": "Đây là gì? — Đây là xe máy!"
+          }
         },
         {
           "id": "train",
           "en": "train",
           "vi": "tàu hỏa",
           "visual": "🚂",
-          "image_url": "/static/images/train.jpg"
+          "image_url": "/static/images/train.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a train!",
+            "vi": "Đây là gì? — Đây là tàu hỏa!"
+          }
         },
         {
           "id": "airplane",
           "en": "airplane",
           "vi": "máy bay",
           "visual": "✈️",
-          "image_url": "/static/images/airplane.jpg"
+          "image_url": "/static/images/airplane.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an airplane!",
+            "vi": "Đây là gì? — Đây là máy bay!"
+          }
         },
         {
           "id": "helicopter",
           "en": "helicopter",
           "vi": "trực thăng",
           "visual": "🚁",
-          "image_url": "/static/images/helicopter.jpg"
+          "image_url": "/static/images/helicopter.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a helicopter!",
+            "vi": "Đây là gì? — Đây là trực thăng!"
+          }
         },
         {
           "id": "boat",
           "en": "boat",
           "vi": "thuyền",
           "visual": "⛵",
-          "image_url": "/static/images/boat.jpg"
+          "image_url": "/static/images/boat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a boat!",
+            "vi": "Đây là gì? — Đây là thuyền!"
+          }
         },
         {
           "id": "ship",
           "en": "ship",
           "vi": "tàu thủy",
           "visual": "🚢",
-          "image_url": "/static/images/ship.jpg"
+          "image_url": "/static/images/ship.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a ship!",
+            "vi": "Đây là gì? — Đây là tàu thủy!"
+          }
         },
         {
           "id": "truck",
           "en": "truck",
           "vi": "xe tải",
           "visual": "🚚",
-          "image_url": "/static/images/truck.jpg"
+          "image_url": "/static/images/truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a truck!",
+            "vi": "Đây là gì? — Đây là xe tải!"
+          }
         },
         {
           "id": "fire_truck",
           "en": "fire truck",
           "vi": "xe cứu hỏa",
           "visual": "🚒",
-          "image_url": "/static/images/fire_truck.jpg"
+          "image_url": "/static/images/fire_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a fire truck!",
+            "vi": "Đây là gì? — Đây là xe cứu hỏa!"
+          }
         },
         {
           "id": "ambulance",
           "en": "ambulance",
           "vi": "xe cứu thương",
           "visual": "🚑",
-          "image_url": "/static/images/ambulance.jpg"
+          "image_url": "/static/images/ambulance.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an ambulance!",
+            "vi": "Đây là gì? — Đây là xe cứu thương!"
+          }
         },
         {
           "id": "police_car",
           "en": "police car",
           "vi": "xe cảnh sát",
           "visual": "🚓",
-          "image_url": "/static/images/police_car.jpg"
+          "image_url": "/static/images/police_car.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a police car!",
+            "vi": "Đây là gì? — Đây là xe cảnh sát!"
+          }
         },
         {
           "id": "taxi",
           "en": "taxi",
           "vi": "xe taxi",
           "visual": "🚕",
-          "image_url": "/static/images/taxi.jpg"
+          "image_url": "/static/images/taxi.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a taxi!",
+            "vi": "Đây là gì? — Đây là xe taxi!"
+          }
         },
         {
           "id": "tractor",
           "en": "tractor",
           "vi": "máy cày",
           "visual": "🚜",
-          "image_url": "/static/images/tractor.jpg"
+          "image_url": "/static/images/tractor.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tractor!",
+            "vi": "Đây là gì? — Đây là máy cày!"
+          }
         },
         {
           "id": "scooter",
           "en": "scooter",
           "vi": "xe trượt scooter",
           "visual": "🛴",
-          "image_url": "/static/images/scooter.jpg"
+          "image_url": "/static/images/scooter.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a scooter!",
+            "vi": "Đây là gì? — Đây là xe trượt scooter!"
+          }
         },
         {
           "id": "van",
           "en": "van",
           "vi": "xe 16 chỗ",
           "visual": "🚐",
-          "image_url": "/static/images/van.jpg"
+          "image_url": "/static/images/van.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a van!",
+            "vi": "Đây là gì? — Đây là xe 16 chỗ!"
+          }
         },
         {
           "id": "ferry",
           "en": "ferry",
           "vi": "phà chở khách",
           "visual": "⛴️",
-          "image_url": "/static/images/ferry.jpg"
+          "image_url": "/static/images/ferry.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a ferry!",
+            "vi": "Đây là gì? — Đây là phà chở khách!"
+          }
         },
         {
           "id": "cable_car",
           "en": "cable car",
           "vi": "cáp treo",
           "visual": "🚡",
-          "image_url": "/static/images/cable_car.jpg"
+          "image_url": "/static/images/cable_car.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cable car!",
+            "vi": "Đây là gì? — Đây là cáp treo!"
+          }
         },
         {
           "id": "dump_truck",
           "en": "dump truck",
           "vi": "xe ben chở cát",
           "visual": "🚛",
-          "image_url": "/static/images/dump_truck.jpg"
+          "image_url": "/static/images/dump_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dump truck!",
+            "vi": "Đây là gì? — Đây là xe ben chở cát!"
+          }
         },
         {
           "id": "bulldozer",
           "en": "bulldozer",
           "vi": "xe ủi đất",
           "visual": "🚜",
-          "image_url": "/static/images/bulldozer.jpg"
+          "image_url": "/static/images/bulldozer.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bulldozer!",
+            "vi": "Đây là gì? — Đây là xe ủi đất!"
+          }
         },
         {
           "id": "sailboat",
           "en": "sailboat",
           "vi": "thuyền buồm",
           "visual": "⛵",
-          "image_url": "/static/images/sailboat.jpg"
+          "image_url": "/static/images/sailboat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a sailboat!",
+            "vi": "Đây là gì? — Đây là thuyền buồm!"
+          }
         },
         {
           "id": "excavator",
           "en": "excavator",
           "vi": "máy xúc",
           "visual": "🚜",
-          "image_url": "/static/images/excavator.jpg"
+          "image_url": "/static/images/excavator.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an excavator!",
+            "vi": "Đây là gì? — Đây là máy xúc!"
+          }
         },
         {
           "id": "crane_truck",
           "en": "crane truck",
           "vi": "xe cần cẩu",
           "visual": "🏗️",
-          "image_url": "/static/images/crane_truck.jpg"
+          "image_url": "/static/images/crane_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a crane truck!",
+            "vi": "Đây là gì? — Đây là xe cần cẩu!"
+          }
         },
         {
           "id": "garbage_truck",
           "en": "garbage truck",
           "vi": "xe chở rác",
           "visual": "🚛",
-          "image_url": "/static/images/garbage_truck.jpg"
+          "image_url": "/static/images/garbage_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a garbage truck!",
+            "vi": "Đây là gì? — Đây là xe chở rác!"
+          }
         },
         {
           "id": "electric_bike",
           "en": "electric bike",
           "vi": "xe đạp điện",
           "visual": "🛵",
-          "image_url": "/static/images/electric_bike.jpg"
+          "image_url": "/static/images/electric_bike.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an electric bike!",
+            "vi": "Đây là gì? — Đây là xe đạp điện!"
+          }
         },
         {
           "id": "tricycle",
           "en": "tricycle",
           "vi": "xe 3 bánh",
           "visual": "🚲",
-          "image_url": "/static/images/tricycle.jpg"
+          "image_url": "/static/images/tricycle.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tricycle!",
+            "vi": "Đây là gì? — Đây là xe 3 bánh!"
+          }
         },
         {
           "id": "cement_mixer",
           "en": "cement mixer",
           "vi": "xe trộn bê tông",
           "visual": "🚛",
-          "image_url": "/static/images/cement_mixer.jpg"
+          "image_url": "/static/images/cement_mixer.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cement mixer!",
+            "vi": "Đây là gì? — Đây là xe trộn bê tông!"
+          }
         },
         {
           "id": "road_roller",
           "en": "road roller",
           "vi": "xe lu đường",
           "visual": "🚜",
-          "image_url": "/static/images/road_roller.jpg"
+          "image_url": "/static/images/road_roller.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a road roller!",
+            "vi": "Đây là gì? — Đây là xe lu đường!"
+          }
         },
         {
           "id": "container_truck",
           "en": "container truck",
           "vi": "xe đầu kéo container",
           "visual": "🚛",
-          "image_url": "/static/images/container_truck.jpg"
+          "image_url": "/static/images/container_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a container truck!",
+            "vi": "Đây là gì? — Đây là xe đầu kéo container!"
+          }
         },
         {
           "id": "tow_truck",
           "en": "tow truck",
           "vi": "xe cứu hộ giao thông",
           "visual": "🛻",
-          "image_url": "/static/images/tow_truck.jpg"
+          "image_url": "/static/images/tow_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tow truck!",
+            "vi": "Đây là gì? — Đây là xe cứu hộ giao thông!"
+          }
         },
         {
           "id": "forklift",
           "en": "forklift",
           "vi": "xe nâng hàng",
           "visual": "🏗️",
-          "image_url": "/static/images/forklift.jpg"
+          "image_url": "/static/images/forklift.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a forklift!",
+            "vi": "Đây là gì? — Đây là xe nâng hàng!"
+          }
         },
         {
           "id": "tanker_truck",
           "en": "tanker truck",
           "vi": "xe bồn chở xăng",
           "visual": "🚛",
-          "image_url": "/static/images/tanker_truck.jpg"
+          "image_url": "/static/images/tanker_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tanker truck!",
+            "vi": "Đây là gì? — Đây là xe bồn chở xăng!"
+          }
         },
         {
           "id": "pickup_truck",
           "en": "pickup truck",
           "vi": "xe bán tải",
           "visual": "🛻",
-          "image_url": "/static/images/pickup_truck.jpg"
+          "image_url": "/static/images/pickup_truck.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pickup truck!",
+            "vi": "Đây là gì? — Đây là xe bán tải!"
+          }
         },
         {
           "id": "cyclo",
           "en": "cyclo",
           "vi": "xe xích lô",
           "visual": "🚲",
-          "image_url": "/static/images/cyclo.jpg"
+          "image_url": "/static/images/cyclo.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cyclo!",
+            "vi": "Đây là gì? — Đây là xe xích lô!"
+          }
         },
         {
           "id": "hot_air_balloon",
           "en": "hot air balloon",
           "vi": "khinh khí cầu",
           "visual": "🎈",
-          "image_url": "/static/images/hot_air_balloon.jpg"
+          "image_url": "/static/images/hot_air_balloon.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a hot air balloon!",
+            "vi": "Đây là gì? — Đây là khinh khí cầu!"
+          }
         },
         {
           "id": "submarine",
           "en": "submarine",
           "vi": "tàu ngầm",
           "visual": "🌊",
-          "image_url": "/static/images/submarine.jpg"
+          "image_url": "/static/images/submarine.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a submarine!",
+            "vi": "Đây là gì? — Đây là tàu ngầm!"
+          }
         },
         {
           "id": "bullet_train",
           "en": "bullet train",
           "vi": "tàu cao tốc",
           "visual": "🚅",
-          "image_url": "/static/images/bullet_train.jpg"
+          "image_url": "/static/images/bullet_train.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bullet train!",
+            "vi": "Đây là gì? — Đây là tàu cao tốc!"
+          }
         },
         {
           "id": "rocket",
           "en": "rocket",
           "vi": "tên lửa",
           "visual": "🚀",
-          "image_url": "/static/images/rocket.jpg"
+          "image_url": "/static/images/rocket.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a rocket!",
+            "vi": "Đây là gì? — Đây là tên lửa!"
+          }
         },
         {
           "id": "speedboat",
           "en": "speedboat",
           "vi": "ca nô cao tốc",
           "visual": "🚤",
-          "image_url": "/static/images/speedboat.jpg"
+          "image_url": "/static/images/speedboat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a speedboat!",
+            "vi": "Đây là gì? — Đây là ca nô cao tốc!"
+          }
         },
         {
           "id": "jet_ski",
           "en": "jet ski",
           "vi": "mô tô nước",
           "visual": "🌊",
-          "image_url": "/static/images/jet_ski.jpg"
+          "image_url": "/static/images/jet_ski.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a jet ski!",
+            "vi": "Đây là gì? — Đây là mô tô nước!"
+          }
         },
         {
           "id": "carriage",
           "en": "carriage",
           "vi": "xe ngựa kéo",
           "visual": "🐴",
-          "image_url": "/static/images/carriage.jpg"
+          "image_url": "/static/images/carriage.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a carriage!",
+            "vi": "Đây là gì? — Đây là xe ngựa kéo!"
+          }
         }
       ]
     },
@@ -538,98 +903,168 @@
           "en": "baby",
           "vi": "em bé",
           "visual": "👶",
-          "image_url": "/static/images/baby.jpg"
+          "image_url": "/static/images/baby.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "It's a baby!",
+            "vi": "Ai đây? — Đây là em bé!"
+          }
         },
         {
           "id": "father",
           "en": "father",
           "vi": "bố",
           "visual": "👨",
-          "image_url": "/static/images/father.jpg"
+          "image_url": "/static/images/father.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my father!",
+            "vi": "Ai đây? — Đây là bố của con!"
+          }
         },
         {
           "id": "mother",
           "en": "mother",
           "vi": "mẹ",
           "visual": "👩",
-          "image_url": "/static/images/mother.jpg"
+          "image_url": "/static/images/mother.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my mother!",
+            "vi": "Ai đây? — Đây là mẹ của con!"
+          }
         },
         {
           "id": "brother",
           "en": "brother",
           "vi": "anh trai / em trai",
           "visual": "👦",
-          "image_url": "/static/images/brother.jpg"
+          "image_url": "/static/images/brother.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my brother!",
+            "vi": "Ai đây? — Đây là anh trai / em trai của con!"
+          }
         },
         {
           "id": "sister",
           "en": "sister",
           "vi": "chị gái / em gái",
           "visual": "👧",
-          "image_url": "/static/images/sister.jpg"
+          "image_url": "/static/images/sister.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my sister!",
+            "vi": "Ai đây? — Đây là chị gái / em gái của con!"
+          }
         },
         {
           "id": "grandfather",
           "en": "grandfather",
           "vi": "ông nội / ông ngoại",
           "visual": "👴",
-          "image_url": "/static/images/grandfather.jpg"
+          "image_url": "/static/images/grandfather.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my grandfather!",
+            "vi": "Ai đây? — Đây là ông nội / ông ngoại của con!"
+          }
         },
         {
           "id": "grandmother",
           "en": "grandmother",
           "vi": "bà nội / bà ngoại",
           "visual": "👵",
-          "image_url": "/static/images/grandmother.jpg"
+          "image_url": "/static/images/grandmother.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my grandmother!",
+            "vi": "Ai đây? — Đây là bà nội / bà ngoại của con!"
+          }
         },
         {
           "id": "uncle",
           "en": "uncle",
           "vi": "chú / bác / cậu",
           "visual": "👨‍🦰",
-          "image_url": "/static/images/uncle.jpg"
+          "image_url": "/static/images/uncle.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my uncle!",
+            "vi": "Ai đây? — Đây là chú / bác / cậu của con!"
+          }
         },
         {
           "id": "aunt",
           "en": "aunt",
           "vi": "cô / dì / mợ",
           "visual": "👩‍🦰",
-          "image_url": "/static/images/aunt.jpg"
+          "image_url": "/static/images/aunt.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my aunt!",
+            "vi": "Ai đây? — Đây là cô / dì / mợ của con!"
+          }
         },
         {
           "id": "cousin",
           "en": "cousin",
           "vi": "anh chị em họ",
           "visual": "🧑‍🤝‍🧑",
-          "image_url": "/static/images/cousin.jpg"
+          "image_url": "/static/images/cousin.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my cousin!",
+            "vi": "Ai đây? — Đây là anh chị em họ của con!"
+          }
         },
         {
           "id": "son",
           "en": "son",
           "vi": "con trai",
           "visual": "👦",
-          "image_url": "/static/images/son.jpg"
+          "image_url": "/static/images/son.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my son!",
+            "vi": "Ai đây? — Đây là con trai của con!"
+          }
         },
         {
           "id": "daughter",
           "en": "daughter",
           "vi": "con gái",
           "visual": "👧",
-          "image_url": "/static/images/daughter.jpg"
+          "image_url": "/static/images/daughter.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my daughter!",
+            "vi": "Ai đây? — Đây là con gái của con!"
+          }
         },
         {
           "id": "child",
           "en": "child",
           "vi": "em bé nhỏ",
           "visual": "🧒",
-          "image_url": "/static/images/child.jpg"
+          "image_url": "/static/images/child.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my child!",
+            "vi": "Ai đây? — Đây là em bé nhỏ của con!"
+          }
         },
         {
           "id": "friend",
           "en": "friend",
           "vi": "bạn bè",
           "visual": "🤝",
-          "image_url": "/static/images/friend.jpg"
+          "image_url": "/static/images/friend.jpg",
+          "dialogue": {
+            "q": "Who is this?",
+            "a": "This is my friend!",
+            "vi": "Ai đây? — Đây là bạn bè của con!"
+          }
         }
       ]
     },
@@ -644,224 +1079,384 @@
           "en": "table",
           "vi": "cái bàn",
           "visual": "🪵",
-          "image_url": "/static/images/table.jpg"
+          "image_url": "/static/images/table.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a table!",
+            "vi": "Đây là gì? — Đây là cái bàn!"
+          }
         },
         {
           "id": "chair",
           "en": "chair",
           "vi": "cái ghế",
           "visual": "🪑",
-          "image_url": "/static/images/chair.jpg"
+          "image_url": "/static/images/chair.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a chair!",
+            "vi": "Đây là gì? — Đây là cái ghế!"
+          }
         },
         {
           "id": "bed",
           "en": "bed",
           "vi": "cái giường ngủ",
           "visual": "🛏️",
-          "image_url": "/static/images/bed.jpg"
+          "image_url": "/static/images/bed.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bed!",
+            "vi": "Đây là gì? — Đây là cái giường ngủ!"
+          }
         },
         {
           "id": "door",
           "en": "door",
           "vi": "cửa ra vào",
           "visual": "🚪",
-          "image_url": "/static/images/door.jpg"
+          "image_url": "/static/images/door.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a door!",
+            "vi": "Đây là gì? — Đây là cửa ra vào!"
+          }
         },
         {
           "id": "window",
           "en": "window",
           "vi": "cửa sổ",
           "visual": "🪟",
-          "image_url": "/static/images/window.jpg"
+          "image_url": "/static/images/window.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a window!",
+            "vi": "Đây là gì? — Đây là cửa sổ!"
+          }
         },
         {
           "id": "lamp",
           "en": "lamp",
           "vi": "đèn bàn / đèn ngủ",
           "visual": "💡",
-          "image_url": "/static/images/lamp.jpg"
+          "image_url": "/static/images/lamp.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a lamp!",
+            "vi": "Đây là gì? — Đây là đèn bàn / đèn ngủ!"
+          }
         },
         {
           "id": "clock",
           "en": "clock",
           "vi": "đồng hồ treo tường",
           "visual": "⏰",
-          "image_url": "/static/images/clock.jpg"
+          "image_url": "/static/images/clock.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a clock!",
+            "vi": "Đây là gì? — Đây là đồng hồ treo tường!"
+          }
         },
         {
           "id": "television",
           "en": "television",
           "vi": "chiếc tivi",
           "visual": "📺",
-          "image_url": "/static/images/television.jpg"
+          "image_url": "/static/images/television.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a television!",
+            "vi": "Đây là gì? — Đây là chiếc tivi!"
+          }
         },
         {
           "id": "refrigerator",
           "en": "refrigerator",
           "vi": "tủ lạnh",
           "visual": "🧊",
-          "image_url": "/static/images/refrigerator.jpg"
+          "image_url": "/static/images/refrigerator.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a refrigerator!",
+            "vi": "Đây là gì? — Đây là tủ lạnh!"
+          }
         },
         {
           "id": "cup",
           "en": "cup",
           "vi": "cái cốc uống nước",
           "visual": "🥛",
-          "image_url": "/static/images/cup.jpg"
+          "image_url": "/static/images/cup.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cup!",
+            "vi": "Đây là gì? — Đây là cái cốc uống nước!"
+          }
         },
         {
           "id": "bowl",
           "en": "bowl",
           "vi": "cái bát ăn cơm",
           "visual": "🥣",
-          "image_url": "/static/images/bowl.jpg"
+          "image_url": "/static/images/bowl.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bowl!",
+            "vi": "Đây là gì? — Đây là cái bát ăn cơm!"
+          }
         },
         {
           "id": "spoon",
           "en": "spoon",
           "vi": "cái thìa nhỏ",
           "visual": "🥄",
-          "image_url": "/static/images/spoon.jpg"
+          "image_url": "/static/images/spoon.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a spoon!",
+            "vi": "Đây là gì? — Đây là cái thìa nhỏ!"
+          }
         },
         {
           "id": "plate",
           "en": "plate",
           "vi": "cái đĩa đựng thức ăn",
           "visual": "🍽️",
-          "image_url": "/static/images/plate.jpg"
+          "image_url": "/static/images/plate.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a plate!",
+            "vi": "Đây là gì? — Đây là cái đĩa đựng thức ăn!"
+          }
         },
         {
           "id": "bottle",
           "en": "bottle",
           "vi": "bình nước của bé",
           "visual": "🍼",
-          "image_url": "/static/images/bottle.jpg"
+          "image_url": "/static/images/bottle.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bottle!",
+            "vi": "Đây là gì? — Đây là bình nước của bé!"
+          }
         },
         {
           "id": "pillow",
           "en": "pillow",
           "vi": "chiếc gối êm",
           "visual": "🛋️",
-          "image_url": "/static/images/pillow.jpg"
+          "image_url": "/static/images/pillow.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pillow!",
+            "vi": "Đây là gì? — Đây là chiếc gối êm!"
+          }
         },
         {
           "id": "blanket",
           "en": "blanket",
           "vi": "cái chăn ấm",
           "visual": "🧶",
-          "image_url": "/static/images/blanket.jpg"
+          "image_url": "/static/images/blanket.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a blanket!",
+            "vi": "Đây là gì? — Đây là cái chăn ấm!"
+          }
         },
         {
           "id": "fan",
           "en": "fan",
           "vi": "quạt máy mát mẻ",
           "visual": "🪭",
-          "image_url": "/static/images/fan.jpg"
+          "image_url": "/static/images/fan.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a fan!",
+            "vi": "Đây là gì? — Đây là quạt máy mát mẻ!"
+          }
         },
         {
           "id": "mirror",
           "en": "mirror",
           "vi": "gương soi",
           "visual": "🪞",
-          "image_url": "/static/images/mirror.jpg"
+          "image_url": "/static/images/mirror.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a mirror!",
+            "vi": "Đây là gì? — Đây là gương soi!"
+          }
         },
         {
           "id": "toothbrush",
           "en": "toothbrush",
           "vi": "bàn chải đánh răng",
           "visual": "🪥",
-          "image_url": "/static/images/toothbrush.jpg"
+          "image_url": "/static/images/toothbrush.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a toothbrush!",
+            "vi": "Đây là gì? — Đây là bàn chải đánh răng!"
+          }
         },
         {
           "id": "toothpaste",
           "en": "toothpaste",
           "vi": "kem đánh răng",
           "visual": "🧴",
-          "image_url": "/static/images/toothpaste.jpg"
+          "image_url": "/static/images/toothpaste.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a toothpaste!",
+            "vi": "Đây là gì? — Đây là kem đánh răng!"
+          }
         },
         {
           "id": "soap",
           "en": "soap",
           "vi": "bánh xà phòng thơm",
           "visual": "🧼",
-          "image_url": "/static/images/soap.jpg"
+          "image_url": "/static/images/soap.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a soap!",
+            "vi": "Đây là gì? — Đây là bánh xà phòng thơm!"
+          }
         },
         {
           "id": "towel",
           "en": "towel",
           "vi": "khăn lau mềm mại",
           "visual": "🧖",
-          "image_url": "/static/images/towel.jpg"
+          "image_url": "/static/images/towel.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a towel!",
+            "vi": "Đây là gì? — Đây là khăn lau mềm mại!"
+          }
         },
         {
           "id": "computer",
           "en": "computer",
           "vi": "máy vi tính",
           "visual": "💻",
-          "image_url": "/static/images/computer.jpg"
+          "image_url": "/static/images/computer.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a computer!",
+            "vi": "Đây là gì? — Đây là máy vi tính!"
+          }
         },
         {
           "id": "book",
           "en": "book",
           "vi": "cuốn sách tranh",
           "visual": "📖",
-          "image_url": "/static/images/book.jpg"
+          "image_url": "/static/images/book.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a book!",
+            "vi": "Đây là gì? — Đây là cuốn sách tranh!"
+          }
         },
         {
           "id": "broom",
           "en": "broom",
           "vi": "cây chổi quét nhà",
           "visual": "🧹",
-          "image_url": "/static/images/broom.jpg"
+          "image_url": "/static/images/broom.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a broom!",
+            "vi": "Đây là gì? — Đây là cây chổi quét nhà!"
+          }
         },
         {
           "id": "trash_can",
           "en": "trash can",
           "vi": "thùng rác sạch sẽ",
           "visual": "🗑️",
-          "image_url": "/static/images/trash_can.jpg"
+          "image_url": "/static/images/trash_can.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a trash can!",
+            "vi": "Đây là gì? — Đây là thùng rác sạch sẽ!"
+          }
         },
         {
           "id": "pot",
           "en": "pot",
           "vi": "cái nồi nấu canh",
           "visual": "🍲",
-          "image_url": "/static/images/pot.jpg"
+          "image_url": "/static/images/pot.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pot!",
+            "vi": "Đây là gì? — Đây là cái nồi nấu canh!"
+          }
         },
         {
           "id": "key",
           "en": "key",
           "vi": "chìa khóa cửa",
           "visual": "🔑",
-          "image_url": "/static/images/key.jpg"
+          "image_url": "/static/images/key.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a key!",
+            "vi": "Đây là gì? — Đây là chìa khóa cửa!"
+          }
         },
         {
           "id": "smartphone",
           "en": "smartphone",
           "vi": "điện thoại thông minh",
           "visual": "📱",
-          "image_url": "/static/images/smartphone.jpg"
+          "image_url": "/static/images/smartphone.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a smartphone!",
+            "vi": "Đây là gì? — Đây là điện thoại thông minh!"
+          }
         },
         {
           "id": "chopsticks",
           "en": "chopsticks",
           "vi": "đôi đũa",
           "visual": "🥢",
-          "image_url": "/static/images/chopsticks.jpg"
+          "image_url": "/static/images/chopsticks.jpg",
+          "dialogue": {
+            "q": "What are these?",
+            "a": "They are chopsticks!",
+            "vi": "Cái gì đây? — Đây là đôi đũa!"
+          }
         },
         {
           "id": "washing_machine",
           "en": "washing machine",
           "vi": "máy giặt",
           "visual": "🫧",
-          "image_url": "/static/images/washing_machine.jpg"
+          "image_url": "/static/images/washing_machine.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a washing machine!",
+            "vi": "Đây là gì? — Đây là máy giặt!"
+          }
         },
         {
           "id": "backpack",
           "en": "backpack",
           "vi": "cặp sách",
           "visual": "🎒",
-          "image_url": "/static/images/backpack.jpg"
+          "image_url": "/static/images/backpack.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a backpack!",
+            "vi": "Đây là gì? — Đây là cặp sách!"
+          }
         }
       ]
     },
@@ -876,140 +1471,240 @@
           "en": "apple",
           "vi": "quả táo",
           "visual": "🍎",
-          "image_url": "/static/images/apple.jpg"
+          "image_url": "/static/images/apple.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an apple!",
+            "vi": "Đây là gì? — Đây là quả táo!"
+          }
         },
         {
           "id": "banana",
           "en": "banana",
           "vi": "quả chuối",
           "visual": "🍌",
-          "image_url": "/static/images/banana.jpg"
+          "image_url": "/static/images/banana.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a banana!",
+            "vi": "Đây là gì? — Đây là quả chuối!"
+          }
         },
         {
           "id": "orange",
           "en": "orange",
           "vi": "quả cam",
           "visual": "🍊",
-          "image_url": "/static/images/orange.jpg"
+          "image_url": "/static/images/orange.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an orange!",
+            "vi": "Đây là gì? — Đây là quả cam!"
+          }
         },
         {
           "id": "watermelon",
           "en": "watermelon",
           "vi": "dưa hấu",
           "visual": "🍉",
-          "image_url": "/static/images/watermelon.jpg"
+          "image_url": "/static/images/watermelon.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a watermelon!",
+            "vi": "Đây là gì? — Đây là dưa hấu!"
+          }
         },
         {
           "id": "grape",
           "en": "grape",
           "vi": "quả nho",
           "visual": "🍇",
-          "image_url": "/static/images/grape.jpg"
+          "image_url": "/static/images/grape.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a grape!",
+            "vi": "Đây là gì? — Đây là quả nho!"
+          }
         },
         {
           "id": "mango",
           "en": "mango",
           "vi": "quả xoài",
           "visual": "🥭",
-          "image_url": "/static/images/mango.jpg"
+          "image_url": "/static/images/mango.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a mango!",
+            "vi": "Đây là gì? — Đây là quả xoài!"
+          }
         },
         {
           "id": "pineapple",
           "en": "pineapple",
           "vi": "quả dứa",
           "visual": "🍍",
-          "image_url": "/static/images/pineapple.jpg"
+          "image_url": "/static/images/pineapple.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pineapple!",
+            "vi": "Đây là gì? — Đây là quả dứa!"
+          }
         },
         {
           "id": "milk",
           "en": "milk",
           "vi": "sữa",
           "visual": "🥛",
-          "image_url": "/static/images/milk.jpg"
+          "image_url": "/static/images/milk.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's milk!",
+            "vi": "Cái gì đây? — Đây là sữa!"
+          }
         },
         {
           "id": "bread",
           "en": "bread",
           "vi": "bánh mì",
           "visual": "🍞",
-          "image_url": "/static/images/bread.jpg"
+          "image_url": "/static/images/bread.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's bread!",
+            "vi": "Cái gì đây? — Đây là bánh mì!"
+          }
         },
         {
           "id": "egg",
           "en": "egg",
           "vi": "quả trứng",
           "visual": "🥚",
-          "image_url": "/static/images/egg.jpg"
+          "image_url": "/static/images/egg.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's an egg!",
+            "vi": "Đây là gì? — Đây là quả trứng!"
+          }
         },
         {
           "id": "rice",
           "en": "rice",
           "vi": "cơm",
           "visual": "🍚",
-          "image_url": "/static/images/rice.jpg"
+          "image_url": "/static/images/rice.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's rice!",
+            "vi": "Cái gì đây? — Đây là cơm!"
+          }
         },
         {
           "id": "cake",
           "en": "cake",
           "vi": "bánh kem",
           "visual": "🎂",
-          "image_url": "/static/images/cake.jpg"
+          "image_url": "/static/images/cake.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cake!",
+            "vi": "Đây là gì? — Đây là bánh kem!"
+          }
         },
         {
           "id": "ice_cream",
           "en": "ice cream",
           "vi": "kem",
           "visual": "🍦",
-          "image_url": "/static/images/ice_cream.jpg"
+          "image_url": "/static/images/ice_cream.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's ice cream!",
+            "vi": "Cái gì đây? — Đây là kem!"
+          }
         },
         {
           "id": "water",
           "en": "water",
           "vi": "nước",
           "visual": "💧",
-          "image_url": "/static/images/water.jpg"
+          "image_url": "/static/images/water.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's water!",
+            "vi": "Cái gì đây? — Đây là nước!"
+          }
         },
         {
           "id": "papaya",
           "en": "papaya",
           "vi": "đu đủ",
           "visual": "🍈",
-          "image_url": "/static/images/papaya.jpg"
+          "image_url": "/static/images/papaya.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a papaya!",
+            "vi": "Đây là gì? — Đây là đu đủ!"
+          }
         },
         {
           "id": "coconut",
           "en": "coconut",
           "vi": "quả dừa",
           "visual": "🥥",
-          "image_url": "/static/images/coconut.jpg"
+          "image_url": "/static/images/coconut.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a coconut!",
+            "vi": "Đây là gì? — Đây là quả dừa!"
+          }
         },
         {
           "id": "dragon_fruit",
           "en": "dragon fruit",
           "vi": "thanh long",
           "visual": "🍒",
-          "image_url": "/static/images/dragon_fruit.jpg"
+          "image_url": "/static/images/dragon_fruit.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dragon fruit!",
+            "vi": "Đây là gì? — Đây là thanh long!"
+          }
         },
         {
           "id": "sweet_potato",
           "en": "sweet potato",
           "vi": "khoai lang",
           "visual": "🍠",
-          "image_url": "/static/images/sweet_potato.jpg"
+          "image_url": "/static/images/sweet_potato.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a sweet potato!",
+            "vi": "Đây là gì? — Đây là khoai lang!"
+          }
         },
         {
           "id": "noodle",
           "en": "noodle",
           "vi": "bún / mì",
           "visual": "🍜",
-          "image_url": "/static/images/noodle.jpg"
+          "image_url": "/static/images/noodle.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a noodle!",
+            "vi": "Đây là gì? — Đây là bún / mì!"
+          }
         },
         {
           "id": "vegetable",
           "en": "vegetable",
           "vi": "rau xanh",
           "visual": "🥦",
-          "image_url": "/static/images/vegetable.jpg"
+          "image_url": "/static/images/vegetable.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a vegetable!",
+            "vi": "Đây là gì? — Đây là rau xanh!"
+          }
         }
       ]
     },
@@ -1024,133 +1719,228 @@
           "en": "tree",
           "vi": "cây",
           "visual": "🌳",
-          "image_url": "/static/images/tree.jpg"
+          "image_url": "/static/images/tree.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a tree!",
+            "vi": "Đây là gì? — Đây là cây!"
+          }
         },
         {
           "id": "sun",
           "en": "sun",
           "vi": "mặt trời",
           "visual": "☀️",
-          "image_url": "/static/images/sun.jpg"
+          "image_url": "/static/images/sun.jpg",
+          "dialogue": {
+            "q": "What do you see?",
+            "a": "I see the sun!",
+            "vi": "Con thấy gì? — Con thấy mặt trời!"
+          }
         },
         {
           "id": "moon",
           "en": "moon",
           "vi": "mặt trăng",
           "visual": "🌙",
-          "image_url": "/static/images/moon.jpg"
+          "image_url": "/static/images/moon.jpg",
+          "dialogue": {
+            "q": "What do you see?",
+            "a": "I see the moon!",
+            "vi": "Con thấy gì? — Con thấy mặt trăng!"
+          }
         },
         {
           "id": "star",
           "en": "star",
           "vi": "ngôi sao",
           "visual": "⭐",
-          "image_url": "/static/images/star.jpg"
+          "image_url": "/static/images/star.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a star!",
+            "vi": "Đây là gì? — Đây là ngôi sao!"
+          }
         },
         {
           "id": "cloud",
           "en": "cloud",
           "vi": "đám mây",
           "visual": "☁️",
-          "image_url": "/static/images/cloud.jpg"
+          "image_url": "/static/images/cloud.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a cloud!",
+            "vi": "Đây là gì? — Đây là đám mây!"
+          }
         },
         {
           "id": "rain",
           "en": "rain",
           "vi": "cơn mưa",
           "visual": "🌧️",
-          "image_url": "/static/images/rain.jpg"
+          "image_url": "/static/images/rain.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's rain!",
+            "vi": "Cái gì đây? — Đây là cơn mưa!"
+          }
         },
         {
           "id": "flower",
           "en": "flower",
           "vi": "bông hoa",
           "visual": "🌸",
-          "image_url": "/static/images/flower.jpg"
+          "image_url": "/static/images/flower.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a flower!",
+            "vi": "Đây là gì? — Đây là bông hoa!"
+          }
         },
         {
           "id": "leaf",
           "en": "leaf",
           "vi": "chiếc lá",
           "visual": "🍃",
-          "image_url": "/static/images/leaf.jpg"
+          "image_url": "/static/images/leaf.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a leaf!",
+            "vi": "Đây là gì? — Đây là chiếc lá!"
+          }
         },
         {
           "id": "rainbow",
           "en": "rainbow",
           "vi": "cầu vồng",
           "visual": "🌈",
-          "image_url": "/static/images/rainbow.jpg"
+          "image_url": "/static/images/rainbow.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a rainbow!",
+            "vi": "Đây là gì? — Đây là cầu vồng!"
+          }
         },
         {
           "id": "mountain",
           "en": "mountain",
           "vi": "ngọn núi",
           "visual": "⛰️",
-          "image_url": "/static/images/mountain.jpg"
+          "image_url": "/static/images/mountain.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a mountain!",
+            "vi": "Đây là gì? — Đây là ngọn núi!"
+          }
         },
         {
           "id": "river",
           "en": "river",
           "vi": "dòng sông",
           "visual": "🏞️",
-          "image_url": "/static/images/river.jpg"
+          "image_url": "/static/images/river.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a river!",
+            "vi": "Đây là gì? — Đây là dòng sông!"
+          }
         },
         {
           "id": "sea",
           "en": "sea",
           "vi": "biển",
           "visual": "🌊",
-          "image_url": "/static/images/sea.jpg"
+          "image_url": "/static/images/sea.jpg",
+          "dialogue": {
+            "q": "What do you see?",
+            "a": "I see the sea!",
+            "vi": "Con thấy gì? — Con thấy biển!"
+          }
         },
         {
           "id": "grass",
           "en": "grass",
           "vi": "bãi cỏ",
           "visual": "🌿",
-          "image_url": "/static/images/grass.jpg"
+          "image_url": "/static/images/grass.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's grass!",
+            "vi": "Cái gì đây? — Đây là bãi cỏ!"
+          }
         },
         {
           "id": "sand",
           "en": "sand",
           "vi": "cát",
           "visual": "🏖️",
-          "image_url": "/static/images/sand.jpg"
+          "image_url": "/static/images/sand.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's sand!",
+            "vi": "Cái gì đây? — Đây là cát!"
+          }
         },
         {
           "id": "rock",
           "en": "rock",
           "vi": "tảng đá",
           "visual": "🪨",
-          "image_url": "/static/images/rock.jpg"
+          "image_url": "/static/images/rock.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a rock!",
+            "vi": "Đây là gì? — Đây là tảng đá!"
+          }
         },
         {
           "id": "bamboo",
           "en": "bamboo",
           "vi": "cây tre",
           "visual": "🌿",
-          "image_url": "/static/images/bamboo.jpg"
+          "image_url": "/static/images/bamboo.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a bamboo!",
+            "vi": "Đây là gì? — Đây là cây tre!"
+          }
         },
         {
           "id": "pond",
           "en": "pond",
           "vi": "ao nước",
           "visual": "🏞️",
-          "image_url": "/static/images/pond.jpg"
+          "image_url": "/static/images/pond.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a pond!",
+            "vi": "Đây là gì? — Đây là ao nước!"
+          }
         },
         {
           "id": "soil",
           "en": "soil",
           "vi": "đất",
           "visual": "🌱",
-          "image_url": "/static/images/soil.jpg"
+          "image_url": "/static/images/soil.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a soil!",
+            "vi": "Đây là gì? — Đây là đất!"
+          }
         },
         {
           "id": "mushroom",
           "en": "mushroom",
           "vi": "cây nấm",
           "visual": "🍄",
-          "image_url": "/static/images/mushroom.jpg"
+          "image_url": "/static/images/mushroom.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a mushroom!",
+            "vi": "Đây là gì? — Đây là cây nấm!"
+          }
         }
       ]
     },
@@ -1165,84 +1955,144 @@
           "en": "circle",
           "vi": "hình tròn",
           "visual": "⭕",
-          "image_url": "/static/images/shape_circle.png"
+          "image_url": "/static/images/shape_circle.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a circle!",
+            "vi": "Hình gì đây? — Đây là hình tròn!"
+          }
         },
         {
           "id": "square",
           "en": "square",
           "vi": "hình vuông",
           "visual": "🟦",
-          "image_url": "/static/images/shape_square.png"
+          "image_url": "/static/images/shape_square.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a square!",
+            "vi": "Hình gì đây? — Đây là hình vuông!"
+          }
         },
         {
           "id": "triangle",
           "en": "triangle",
           "vi": "hình tam giác",
           "visual": "🔺",
-          "image_url": "/static/images/shape_triangle.png"
+          "image_url": "/static/images/shape_triangle.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a triangle!",
+            "vi": "Hình gì đây? — Đây là hình tam giác!"
+          }
         },
         {
           "id": "rectangle",
           "en": "rectangle",
           "vi": "hình chữ nhật",
           "visual": "🟧",
-          "image_url": "/static/images/shape_rectangle.png"
+          "image_url": "/static/images/shape_rectangle.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a rectangle!",
+            "vi": "Hình gì đây? — Đây là hình chữ nhật!"
+          }
         },
         {
           "id": "star",
           "en": "star",
           "vi": "hình ngôi sao",
           "visual": "⭐",
-          "image_url": "/static/images/shape_star.png"
+          "image_url": "/static/images/shape_star.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a star!",
+            "vi": "Hình gì đây? — Đây là hình ngôi sao!"
+          }
         },
         {
           "id": "heart",
           "en": "heart",
           "vi": "hình trái tim",
           "visual": "❤️",
-          "image_url": "/static/images/shape_heart.png"
+          "image_url": "/static/images/shape_heart.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a heart!",
+            "vi": "Hình gì đây? — Đây là hình trái tim!"
+          }
         },
         {
           "id": "oval",
           "en": "oval",
           "vi": "hình bầu dục",
           "visual": "🥚",
-          "image_url": "/static/images/shape_oval.png"
+          "image_url": "/static/images/shape_oval.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's an oval!",
+            "vi": "Hình gì đây? — Đây là hình bầu dục!"
+          }
         },
         {
           "id": "diamond",
           "en": "diamond",
           "vi": "hình thoi",
           "visual": "💠",
-          "image_url": "/static/images/shape_diamond.png"
+          "image_url": "/static/images/shape_diamond.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a diamond!",
+            "vi": "Hình gì đây? — Đây là hình thoi!"
+          }
         },
         {
           "id": "pentagon",
           "en": "pentagon",
           "vi": "hình ngũ giác",
           "visual": "⬟",
-          "image_url": "/static/images/shape_pentagon.png"
+          "image_url": "/static/images/shape_pentagon.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a pentagon!",
+            "vi": "Hình gì đây? — Đây là hình ngũ giác!"
+          }
         },
         {
           "id": "hexagon",
           "en": "hexagon",
           "vi": "hình lục giác",
           "visual": "⬢",
-          "image_url": "/static/images/shape_hexagon.png"
+          "image_url": "/static/images/shape_hexagon.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a hexagon!",
+            "vi": "Hình gì đây? — Đây là hình lục giác!"
+          }
         },
         {
           "id": "cube",
           "en": "cube",
           "vi": "hình lập phương",
           "visual": "🧊",
-          "image_url": "/static/images/shape_cube.png"
+          "image_url": "/static/images/shape_cube.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a cube!",
+            "vi": "Hình gì đây? — Đây là hình lập phương!"
+          }
         },
         {
           "id": "cylinder",
           "en": "cylinder",
           "vi": "hình trụ",
           "visual": "🥫",
-          "image_url": "/static/images/shape_cylinder.png"
+          "image_url": "/static/images/shape_cylinder.png",
+          "dialogue": {
+            "q": "What shape is it?",
+            "a": "It's a cylinder!",
+            "vi": "Hình gì đây? — Đây là hình trụ!"
+          }
         }
       ]
     },
@@ -1257,70 +2107,120 @@
           "en": "shirt",
           "vi": "áo",
           "visual": "👕",
-          "image_url": "/static/images/shirt.jpg"
+          "image_url": "/static/images/shirt.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a shirt!",
+            "vi": "Đây là gì? — Đây là áo!"
+          }
         },
         {
           "id": "pants",
           "en": "pants",
           "vi": "quần dài",
           "visual": "👖",
-          "image_url": "/static/images/pants.jpg"
+          "image_url": "/static/images/pants.jpg",
+          "dialogue": {
+            "q": "What are these?",
+            "a": "They are pants!",
+            "vi": "Cái gì đây? — Đây là quần dài!"
+          }
         },
         {
           "id": "dress",
           "en": "dress",
           "vi": "váy",
           "visual": "👗",
-          "image_url": "/static/images/dress.jpg"
+          "image_url": "/static/images/dress.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a dress!",
+            "vi": "Đây là gì? — Đây là váy!"
+          }
         },
         {
           "id": "shoes",
           "en": "shoes",
           "vi": "giày",
           "visual": "👟",
-          "image_url": "/static/images/shoes.jpg"
+          "image_url": "/static/images/shoes.jpg",
+          "dialogue": {
+            "q": "What are these?",
+            "a": "They are shoes!",
+            "vi": "Cái gì đây? — Đây là giày!"
+          }
         },
         {
           "id": "sandals",
           "en": "sandals",
           "vi": "dép quai hậu",
           "visual": "🩴",
-          "image_url": "/static/images/sandals.jpg"
+          "image_url": "/static/images/sandals.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a sandals!",
+            "vi": "Đây là gì? — Đây là dép quai hậu!"
+          }
         },
         {
           "id": "socks",
           "en": "socks",
           "vi": "tất / vớ",
           "visual": "🧦",
-          "image_url": "/static/images/socks.jpg"
+          "image_url": "/static/images/socks.jpg",
+          "dialogue": {
+            "q": "What are these?",
+            "a": "They are socks!",
+            "vi": "Cái gì đây? — Đây là tất / vớ!"
+          }
         },
         {
           "id": "hat",
           "en": "hat",
           "vi": "mũ / nón",
           "visual": "🧢",
-          "image_url": "/static/images/hat.jpg"
+          "image_url": "/static/images/hat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a hat!",
+            "vi": "Đây là gì? — Đây là mũ / nón!"
+          }
         },
         {
           "id": "jacket",
           "en": "jacket",
           "vi": "áo khoác",
           "visual": "🧥",
-          "image_url": "/static/images/jacket.jpg"
+          "image_url": "/static/images/jacket.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a jacket!",
+            "vi": "Đây là gì? — Đây là áo khoác!"
+          }
         },
         {
           "id": "shorts",
           "en": "shorts",
           "vi": "quần đùi",
           "visual": "🩳",
-          "image_url": "/static/images/shorts.jpg"
+          "image_url": "/static/images/shorts.jpg",
+          "dialogue": {
+            "q": "What are these?",
+            "a": "They are shorts!",
+            "vi": "Cái gì đây? — Đây là quần đùi!"
+          }
         },
         {
           "id": "raincoat",
           "en": "raincoat",
           "vi": "áo mưa",
           "visual": "🌧️",
-          "image_url": "/static/images/raincoat.jpg"
+          "image_url": "/static/images/raincoat.jpg",
+          "dialogue": {
+            "q": "What is it?",
+            "a": "It's a raincoat!",
+            "vi": "Đây là gì? — Đây là áo mưa!"
+          }
         }
       ]
     }

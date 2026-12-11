@@ -156,6 +156,13 @@ const HomeScreen = {
     const stars = AppState.stars || 0;
     const levelInfo = this.getLevelInfo(stars);
     const unlockedCount = this.getUnlockedBadgesCount();
+    const weakWords = (typeof AppState.getWeakWordObjects === "function") ? AppState.getWeakWordObjects(5) : [];
+    const daily = (typeof AppState.getDailyProgress === "function")
+      ? AppState.getDailyProgress()
+      : { starsToday: 0, goal: 5, streak: 0 };
+    const dailyCapped = Math.min(daily.goal, daily.starsToday);
+    const dailyPercent = Math.min(100, Math.round((dailyCapped / daily.goal) * 100));
+    const isDailyGoalDone = daily.starsToday >= daily.goal;
 
     // Render danh sách 8 chủ đề từ vựng
     const cardsHtml = AppState.topics.map(topic => {
@@ -200,24 +207,49 @@ const HomeScreen = {
             </div>
 
             <div class="flex flex-col min-w-0">
-              <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-200 to-yellow-200 text-amber-900 font-black text-xs sm:text-sm border border-amber-300 shadow-sm inline-flex items-center gap-1 w-fit">
-                <span>🎖️</span>
-                <span>${levelInfo.title}</span>
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-200 to-yellow-200 text-amber-900 font-black text-xs sm:text-sm border border-amber-300 shadow-sm inline-flex items-center gap-1 w-fit">
+                  <span>🎖️</span>
+                  <span>${levelInfo.title}</span>
+                </span>
+                <span id="home-streak-badge" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300 font-black text-xs inline-flex items-center gap-1 shadow-xs">
+                  <span>🔥</span>
+                  <span>Chuỗi ${daily.streak} ngày</span>
+                </span>
+              </div>
               <p class="text-xs sm:text-sm font-bold text-slate-600 mt-1">
                 Hôm nay mình cùng khám phá tiếng Anh nhé! 🚀
               </p>
             </div>
           </div>
 
-          <!-- Cụm phải: Thanh tiến trình lên cấp -->
-          <div class="flex flex-col items-end w-full sm:w-56">
-            <div class="flex items-center justify-between w-full text-[11px] font-black text-slate-600 mb-1">
-              <span>Tiến trình cấp độ</span>
-              <span class="text-amber-700 font-extrabold">${levelInfo.level === 4 ? 'ĐÃ ĐẠT MAX' : `${stars}/${levelInfo.next} ⭐`}</span>
+          <!-- Cụm giữa/phải: Nút Ôn nhanh 5 từ + Thanh mục tiêu 5 sao hôm nay + Tiến trình cấp độ -->
+          <div class="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3.5 w-full sm:w-auto flex-wrap justify-end">
+            ${weakWords.length > 0 ? `
+              <button id="btn-quick-review" type="button" onclick="HomeScreen.startQuickReview()"
+                      aria-label="Ôn nhanh ${weakWords.length} từ bé hay quên"
+                      class="w-full sm:w-auto px-3.5 py-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 active:scale-95 text-white font-black text-xs sm:text-sm shadow-md border-2 border-white flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0">
+                <span>🌟</span>
+                <span>Ôn nhanh ${weakWords.length} từ</span>
+              </button>
+            ` : ''}
+            <div id="home-daily-goal" class="flex flex-col items-end w-full sm:w-44">
+              <div class="flex items-center justify-between w-full text-[11px] font-black text-slate-700 mb-1">
+                <span>${isDailyGoalDone ? '🎉 Đạt mục tiêu!' : 'Hôm nay Đậu đạt'}</span>
+                <span id="home-daily-stars-text" class="${isDailyGoalDone ? 'text-emerald-700' : 'text-amber-700'} font-extrabold">${dailyCapped}/${daily.goal} ⭐</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-2.5 overflow-hidden p-0.5 border border-amber-200 shadow-inner">
+                <div class="bg-gradient-to-r ${isDailyGoalDone ? 'from-emerald-400 to-teal-400' : 'from-orange-400 to-amber-400'} h-full rounded-full transition-all duration-500 shadow-sm" style="width: ${dailyPercent}%"></div>
+              </div>
             </div>
-            <div class="w-full bg-white rounded-full h-2.5 overflow-hidden p-0.5 border border-amber-200 shadow-inner">
-              <div class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm" style="width: ${levelInfo.percent}%"></div>
+            <div class="flex flex-col items-end w-full sm:w-44">
+              <div class="flex items-center justify-between w-full text-[11px] font-black text-slate-600 mb-1">
+                <span>Tiến trình cấp độ</span>
+                <span class="text-amber-700 font-extrabold">${levelInfo.level === 4 ? 'ĐÃ ĐẠT MAX' : `${stars}/${levelInfo.next} ⭐`}</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-2.5 overflow-hidden p-0.5 border border-amber-200 shadow-inner">
+                <div class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500 shadow-sm" style="width: ${levelInfo.percent}%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -264,34 +296,32 @@ const HomeScreen = {
               const isUnlocked = stars >= badge.stars;
               if (isUnlocked) {
                 return `
-                  <div onclick="HomeScreen.clickBadge('${badge.id}', true)"
-                       role="button"
-                       tabindex="0"
+                  <button type="button"
+                       onclick="HomeScreen.clickBadge('${badge.id}', true)"
                        aria-label="Huy hiệu ${badge.title}. Đã mở khóa với ${badge.stars} sao."
-                       class="bg-gradient-to-b from-amber-50 to-yellow-50 border-3 border-amber-400 rounded-2xl p-3 flex flex-col items-center text-center shadow-md hover:scale-105 active:scale-95 cursor-pointer transition-all group">
-                    <span class="text-3xl sm:text-4xl filter drop-shadow group-hover:scale-110 transition-transform mb-1">${badge.icon}</span>
-                    <h4 class="font-black text-xs sm:text-sm text-slate-800 leading-tight line-clamp-1">${badge.title}</h4>
+                       class="w-full bg-gradient-to-b from-amber-50 to-yellow-50 border-3 border-amber-400 rounded-2xl p-3 flex flex-col items-center text-center shadow-md hover:scale-105 active:scale-95 cursor-pointer transition-all group">
+                    <span class="text-3xl sm:text-4xl filter drop-shadow group-hover:scale-110 transition-transform mb-1" aria-hidden="true">${badge.icon}</span>
+                    <h4 class="font-black text-xs sm:text-sm text-slate-800 leading-tight line-clamp-2 min-h-[2rem] flex items-center justify-center">${badge.title}</h4>
                     <span class="text-[10px] sm:text-xs font-bold text-amber-700 bg-amber-100/90 px-2 py-0.5 rounded-full mt-1">Đạt ${badge.stars} ⭐</span>
                     <p class="text-[10px] text-slate-500 line-clamp-2 mt-1">${badge.desc}</p>
                     <span class="text-[11px] text-emerald-600 font-black mt-1 flex items-center gap-0.5">✨ Đã mở</span>
-                  </div>
+                  </button>
                 `;
               } else {
                 return `
-                  <div onclick="HomeScreen.clickBadge('${badge.id}', false)"
-                       role="button"
-                       tabindex="0"
+                  <button type="button"
+                       onclick="HomeScreen.clickBadge('${badge.id}', false)"
                        aria-label="Huy hiệu ${badge.title}. Chưa mở khóa, cần ${badge.stars} sao."
-                       class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-col items-center text-center opacity-65 hover:opacity-85 active:scale-95 cursor-pointer transition-all">
-                    <div class="relative mb-1">
+                       class="w-full bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3 flex flex-col items-center text-center opacity-65 hover:opacity-85 active:scale-95 cursor-pointer transition-all">
+                    <div class="relative mb-1" aria-hidden="true">
                       <span class="text-3xl sm:text-4xl filter grayscale">${badge.icon}</span>
                       <span class="absolute -top-1 -right-2 text-xs">🔒</span>
                     </div>
-                    <h4 class="font-bold text-xs sm:text-sm text-slate-500 leading-tight line-clamp-1">${badge.title}</h4>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-500 leading-tight line-clamp-2 min-h-[2rem] flex items-center justify-center">${badge.title}</h4>
                     <span class="text-[10px] sm:text-xs font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded-full mt-1">Cần ${badge.stars} ⭐</span>
                     <p class="text-[10px] text-slate-400 line-clamp-1 mt-1">Thiếu ${badge.stars - stars} sao</p>
                     <span class="text-[10px] text-amber-700 font-bold mt-1">🔒 Chưa mở</span>
-                  </div>
+                  </button>
                 `;
               }
             }).join("")}
@@ -412,6 +442,21 @@ const HomeScreen = {
   closeTopicModal() {
     const modal = document.getElementById("home-topic-modal");
     if (modal) modal.classList.add("hidden");
+  },
+
+  // Mở phiên ôn nhanh tối đa 5 từ bé đọc <50% hoặc chọn sai
+  startQuickReview() {
+    const weakWords = (window.AppState && typeof AppState.getWeakWordObjects === "function")
+      ? AppState.getWeakWordObjects(5)
+      : [];
+    if (weakWords.length === 0) return;
+    AppState.currentTopic = {
+      id: "quick_review",
+      title: "Ôn nhanh 5 từ",
+      icon: "🌟",
+      words: weakWords
+    };
+    this.startActivity("learn");
   },
 
   // Khởi động hoạt động tương ứng (Mở khóa AudioContext và quyền phát âm thanh ngay trên user gesture)

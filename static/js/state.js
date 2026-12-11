@@ -55,10 +55,76 @@ const AppState = {
     await this.fetchTopics();
   },
 
+  // Trả về chuỗi ngày YYYY-MM-DD theo giờ máy cục bộ
+  getLocalDateKey(offsetDays = 0) {
+    const d = new Date(Date.now() + offsetDays * 86400000);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  },
+
+  // Đọc tiến độ sao hôm nay (tối đa mục tiêu 5 ⭐/ngày, tự reset khi sang ngày mới) & chuỗi ngày 🔥
+  getDailyProgress() {
+    const today = this.getLocalDateKey(0);
+    const yesterday = this.getLocalDateKey(-1);
+    let data = { date: today, starsToday: 0, streak: 0, lastActiveDate: "" };
+    try {
+      const raw = localStorage.getItem("dau_daily_progress");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          const sameDay = parsed.date === today;
+          const activeStreak = (parsed.lastActiveDate === today || parsed.lastActiveDate === yesterday)
+            ? (parseInt(parsed.streak, 10) || 0)
+            : 0;
+          data = {
+            date: today,
+            starsToday: sameDay ? Math.max(0, parseInt(parsed.starsToday, 10) || 0) : 0,
+            streak: activeStreak,
+            lastActiveDate: parsed.lastActiveDate || ""
+          };
+        }
+      }
+    } catch {}
+    return {
+      date: data.date,
+      starsToday: data.starsToday,
+      goal: 5,
+      streak: data.streak,
+      lastActiveDate: data.lastActiveDate
+    };
+  },
+
+  // Ghi nhận sao vào mục tiêu ngày & cập nhật chuỗi ngày 🔥
+  recordDailyStar(amount = 1) {
+    const today = this.getLocalDateKey(0);
+    const yesterday = this.getLocalDateKey(-1);
+    const cur = this.getDailyProgress();
+    const nextStarsToday = cur.starsToday + Math.max(0, amount);
+    let nextStreak = cur.streak;
+    let nextLastActive = cur.lastActiveDate;
+
+    if (amount > 0 && cur.lastActiveDate !== today) {
+      nextStreak = (cur.lastActiveDate === yesterday) ? (cur.streak + 1) : 1;
+      nextLastActive = today;
+    }
+
+    try {
+      localStorage.setItem("dau_daily_progress", JSON.stringify({
+        date: today,
+        starsToday: nextStarsToday,
+        streak: nextStreak,
+        lastActiveDate: nextLastActive
+      }));
+    } catch {}
+  },
+
   // Tăng sao & lưu bộ nhớ
   addStars(amount = 1) {
     this.stars += amount;
     localStorage.setItem("dau_stars", this.stars);
+    this.recordDailyStar(amount);
     this.updateStarsDisplay();
   },
 
@@ -130,6 +196,58 @@ const AppState = {
     if (btn) {
       btn.setAttribute("aria-label", `Tốc độ đọc của cô giáo: ${this.playbackRate}x. Chạm để thay đổi`);
     }
+  },
+
+  // Quản lý danh sách từ bé hay quên (đọc <50% hoặc chọn sai) trong localStorage (tối đa 20 từ, không trùng)
+  getWeakWords() {
+    try {
+      const raw = localStorage.getItem("dau_weak_words");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(w => w && w.id) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  recordWeakWord(word) {
+    if (!word || !word.id) return;
+    const list = this.getWeakWords().filter(w => w.id !== word.id);
+    list.unshift({
+      id: word.id,
+      topicId: (this.currentTopic && this.currentTopic.id) || ""
+    });
+    try {
+      localStorage.setItem("dau_weak_words", JSON.stringify(list.slice(0, 20)));
+    } catch {}
+  },
+
+  clearWeakWord(wordId) {
+    if (!wordId) return;
+    const list = this.getWeakWords().filter(w => w.id !== wordId);
+    try {
+      localStorage.setItem("dau_weak_words", JSON.stringify(list));
+    } catch {}
+  },
+
+  getWeakWordObjects(limit = 5) {
+    const weakEntries = this.getWeakWords();
+    if (weakEntries.length === 0 || !Array.isArray(this.topics)) return [];
+    const wordMap = new Map();
+    for (const topic of this.topics) {
+      if (!topic || !Array.isArray(topic.words)) continue;
+      for (const w of topic.words) {
+        if (w && w.id && !wordMap.has(w.id)) {
+          wordMap.set(w.id, w);
+        }
+      }
+    }
+    const result = [];
+    for (const entry of weakEntries) {
+      const obj = wordMap.get(entry.id);
+      if (obj) result.push(obj);
+      if (result.length >= limit) break;
+    }
+    return result;
   },
 
   // Lấy danh mục từ vựng với cơ chế bắt lỗi & Timeout 4s
@@ -382,6 +500,11 @@ const AppState = {
       }
     });
 
+    if (screenId === "screen-home") {
+      if (window.HomeScreen && typeof window.HomeScreen.render === "function") {
+        window.HomeScreen.render();
+      }
+    }
     if (screenId === "screen-learn") {
       if (window.LearnScreen && typeof window.LearnScreen.updateNavigationLockUI === "function") {
         window.LearnScreen.updateNavigationLockUI();

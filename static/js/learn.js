@@ -1755,6 +1755,9 @@ const LearnScreen = {
     const { bestScore, bestTranscript } = this.evaluatePronunciation(word.en, alternatives);
 
     if (bestScore >= 50) {
+      if (window.AppState && typeof AppState.clearWeakWord === "function") {
+        AppState.clearWeakWord(word.id);
+      }
       const shouldAutoConfirm = !this.isPronunciationPassed && !this.isConfirmingFromSpeech;
       this.isPronunciationPassed = true;
       this.speechFeedbackState = { type: "success", score: bestScore, text: bestTranscript };
@@ -1771,6 +1774,9 @@ const LearnScreen = {
         }, 250);
       }
     } else {
+      if (window.AppState && typeof AppState.recordWeakWord === "function") {
+        AppState.recordWeakWord(word);
+      }
       this.failCount += 1;
       this.speechFeedbackState = { type: "retry", score: bestScore, text: bestTranscript };
       this.updateNavigationLockUI();
@@ -1936,6 +1942,9 @@ const LearnScreen = {
     const total = this.words.length;
     const topic = AppState.currentTopic;
     const learnedCount = this.getLearnedCount();
+    const dialogue = this.getWordDialogue(word);
+    const safeDialogueQ = String(dialogue.q || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const safeDialogueA = String(dialogue.a || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
     container.innerHTML = `
       <div class="w-full min-h-full flex flex-col justify-between max-w-4xl mx-auto py-1 sm:py-2 relative">
@@ -2016,46 +2025,65 @@ const LearnScreen = {
                 </div>
               </div>
 
-              <!-- MẶT SAU (TỪ VỰNG TIẾNG ANH & NGHĨA TIẾNG VIỆT) -->
-              <div class="flashcard-face flashcard-back bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 rounded-[2.25rem] p-3 sm:p-4 shadow-2xl border-4 border-amber-300 flex flex-col items-center justify-between text-center transition-all duration-300 hover:scale-[1.01] active:scale-95">
+              <!-- MẶT SAU (TỪ VỰNG TIẾNG ANH, NGHĨA & GÓC BỐ & ĐẬU ĐỐI ĐÁP) -->
+              <div class="flashcard-face flashcard-back bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 rounded-[2.25rem] p-2.5 sm:p-3.5 shadow-2xl border-4 border-amber-300 flex flex-col items-center justify-between text-center overflow-y-auto transition-all duration-300">
                 <!-- Tiêu đề mặt sau -->
-                <div class="w-full flex items-center justify-between px-2">
-                  <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs flex items-center gap-1">
+                <div class="w-full flex items-center justify-between px-1 shrink-0">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-[11px] sm:text-xs flex items-center gap-1">
                     <span>✨</span>
                     <span>Kết quả</span>
                   </span>
                   <!-- Nút loa nghe lại ở mặt sau -->
-                  <button onclick="event.stopPropagation(); LearnScreen.playPrompt()" aria-label="Nghe cô đọc lại" class="w-9 h-9 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 flex items-center justify-center text-lg shadow-sm active:scale-90 transition-all cursor-pointer">
+                  <button type="button" onclick="event.stopPropagation(); LearnScreen.playPrompt()" aria-label="Nghe cô đọc lại" class="w-8 h-8 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 flex items-center justify-center text-base shadow-sm active:scale-90 transition-all cursor-pointer">
                     🔊
                   </button>
                 </div>
 
-                <!-- Hình ảnh thu gọn -->
-                ${word.image_url ? `
-                  <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shadow-sm border border-amber-100 bg-white p-1 flex items-center justify-center relative mt-0.5">
-                    <img src="${word.image_url}" alt="${word.en}" class="w-full h-full object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                    <div style="display:none;" class="w-full h-full items-center justify-center text-5xl filter drop-shadow-sm" aria-hidden="true">
+                <!-- Hình ảnh thu gọn + Từ vựng -->
+                <div class="flex items-center justify-center gap-2.5 my-0.5 shrink-0">
+                  ${word.image_url ? `
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden shadow-sm border border-amber-100 bg-white p-0.5 flex items-center justify-center shrink-0">
+                      <img src="${word.image_url}" alt="${word.en}" class="w-full h-full object-contain rounded-xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                      <div style="display:none;" class="w-full h-full items-center justify-center text-3xl filter drop-shadow-sm" aria-hidden="true">
+                        ${word.visual}
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-4xl filter drop-shadow-sm shrink-0" aria-hidden="true">
                       ${word.visual}
                     </div>
+                  `}
+                  <div class="flex flex-col items-start text-left">
+                    <h2 id="learn-word-phonics" class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">
+                      ${this.formatPhonicsWord(word.en)}
+                    </h2>
+                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                      <p class="text-xs sm:text-sm font-black text-amber-700">
+                        ${word.vi}
+                      </p>
+                      <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-black">🔤 Âm đầu: ${this.getInitialPhonicChar(word.en)}</span>
+                    </div>
                   </div>
-                ` : `
-                  <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center text-5xl filter drop-shadow-sm mt-0.5" aria-hidden="true">
-                    ${word.visual}
-                  </div>
-                `}
+                </div>
 
-                <!-- Từ tiếng Anh in đậm sắc nét cỡ lớn -->
-                <div class="my-auto flex flex-col items-center">
-                  <h2 class="text-2xl sm:text-4xl font-black text-slate-800 tracking-tight capitalize">
-                    ${word.en}
-                  </h2>
-                  <p class="text-base sm:text-xl font-black text-amber-700 mt-0.5">
-                    ${word.vi}
-                  </p>
+                <!-- Góc Bố & Đậu đối đáp -->
+                <div id="learn-dialogue-box" onclick="event.stopPropagation()" class="w-full rounded-2xl bg-sky-50/90 border border-sky-200 px-2.5 py-1.5 text-left flex flex-col gap-1 shadow-inner shrink-0">
+                  <div class="text-[10px] sm:text-[11px] font-black text-sky-800 flex items-center justify-between">
+                    <span>💬 Góc Bố & Đậu đối đáp</span>
+                    <span class="text-slate-500 font-bold truncate max-w-[55%]">${dialogue.vi}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1.5 bg-white/90 rounded-xl px-2 py-1 border border-sky-100">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-slate-700 truncate">👨 Bố: "${dialogue.q}"</span>
+                    <button type="button" onclick="event.stopPropagation(); LearnScreen.speakDialogueLine('${safeDialogueQ}', this)" aria-label="Nghe mẫu câu của bố: ${dialogue.q}" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 flex items-center justify-center text-xs shrink-0 active:scale-90 transition-transform cursor-pointer">🔊</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-1.5 bg-white/90 rounded-xl px-2 py-1 border border-emerald-100">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-emerald-800 truncate">🥑 Đậu: "${dialogue.a}"</span>
+                    <button type="button" onclick="event.stopPropagation(); LearnScreen.speakDialogueLine('${safeDialogueA}', this)" aria-label="Nghe mẫu câu của Đậu: ${dialogue.a}" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center text-xs shrink-0 active:scale-90 transition-transform cursor-pointer">🔊</button>
+                  </div>
                 </div>
 
                 <!-- Lời nhắc chạm để lật lại -->
-                <div class="text-xs font-bold text-slate-400">
+                <div class="text-[11px] font-bold text-slate-400 shrink-0 mt-0.5">
                   👆 Chạm thẻ để lật lại ảnh
                 </div>
               </div>
@@ -2149,6 +2177,60 @@ const LearnScreen = {
     const heroText = document.getElementById("hero-speak-text");
     if (heroText && !this.isSpeaking) {
       heroText.textContent = this.isFlipped ? "Nghe lại cô đọc" : "Chạm để nghe cô đọc";
+    }
+  },
+
+  // Lấy chữ cái đầu tiên (in hoa) để bé nhận diện âm đầu Phonics
+  getInitialPhonicChar(text) {
+    const clean = (text || "").trim();
+    return clean ? clean.charAt(0).toUpperCase() : "";
+  },
+
+  // Tô nổi nhẹ chữ cái đầu tiên của từ (VD: Dog -> D tô hồng + og) giúp bé 5 tuổi nhận mặt chữ
+  formatPhonicsWord(text) {
+    const clean = (text || "").trim();
+    if (!clean) return "";
+    return clean.split(/\s+/).map(part => {
+      const first = part.charAt(0).toUpperCase();
+      const rest = part.slice(1).toLowerCase();
+      return `<span class="text-rose-500 underline decoration-rose-300 decoration-2 underline-offset-4">${first}</span>${rest}`;
+    }).join(" ");
+  },
+
+  // Lấy mẫu câu đối đáp Bố & Đậu tương thích ngược cho mọi từ vựng
+  getWordDialogue(word) {
+    if (word && word.dialogue && word.dialogue.q && word.dialogue.a) {
+      return word.dialogue;
+    }
+    const en = (word && word.en) ? word.en : "";
+    const vi = (word && word.vi) ? word.vi : "";
+    const article = /^[aeiou]/i.test(en.trim()) ? "an" : "a";
+    return {
+      q: "What is it?",
+      a: `It's ${article} ${en}!`,
+      vi: `Đây là gì? — Đây là ${vi}!`
+    };
+  },
+
+  // Phát mẫu một câu trong Góc Bố & Đậu đối đáp (không đè lên luồng playPrompt)
+  async speakDialogueLine(text, btnEl) {
+    if (!text) return;
+    this.stopSpeechRecognition(true);
+    if (window.AppState && typeof AppState.restoreAfterSpeechRecognition === "function") {
+      await AppState.restoreAfterSpeechRecognition();
+    }
+    const currentSeq = ++this.playSequence;
+    this.isSpeaking = false;
+    AppState.stopAudio();
+    this.stopRealSound();
+
+    if (btnEl) {
+      btnEl.classList.add("ring-2", "ring-amber-400", "scale-105");
+      setTimeout(() => btnEl.classList.remove("ring-2", "ring-amber-400", "scale-105"), 900);
+    }
+
+    if (window.AppState && typeof AppState.speakText === "function" && this.playSequence === currentSeq) {
+      await AppState.speakText(text, "en");
     }
   },
 

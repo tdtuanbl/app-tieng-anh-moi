@@ -773,7 +773,7 @@ const RacerScreen = {
         }
       </style>
 
-      <div class="w-full h-full flex flex-col justify-between max-w-5xl mx-auto py-1 relative select-none">
+      <div class="w-full flex-1 flex flex-col justify-between max-w-5xl mx-auto py-1 relative select-none">
         <!-- THANH TRÊN CÙNG: 2 TẦNG THOÁNG ĐÃNG -->
         <div class="flex flex-col w-full px-2 z-20 gap-1 sm:gap-1.5">
           <!-- TẦNG 1: Điều hướng, Nút Đổi xe, Nút Tốc độ 3 mức & Sao chặng đua -->
@@ -821,7 +821,7 @@ const RacerScreen = {
         </div>
 
         <!-- ĐƯỜNG ĐUA F1 3 LÀN XE: CÓ LỀ CỎ, GỜ KERB ĐỎ-TRẮNG & MẶT ĐƯỜNG THỂ THAO -->
-        <div id="racer-track" class="flex-1 w-full my-1.5 relative rounded-[2.5rem] bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border-4 border-slate-700 shadow-2xl overflow-hidden flex touch-none">
+        <div id="racer-track" class="flex-1 w-full min-h-[380px] my-1.5 relative rounded-[2.5rem] bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border-4 border-slate-700 shadow-2xl overflow-hidden flex touch-none">
           
           <!-- DẢI LỀ CỎ & GỜ BÓ VỈA KERB F1 BÊN TRÁI -->
           <div class="absolute left-0 top-0 bottom-0 w-3 sm:w-4 md:w-5 grass-animated z-10 border-r border-emerald-700 pointer-events-none shadow-inner"></div>

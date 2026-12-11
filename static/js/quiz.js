@@ -25,6 +25,7 @@ const QuizScreen = {
   streak: 0,
   mascotState: "normal",
   timers: [],
+  hintTimer: null,
 
   // 5 mẫu câu hỏi tiếng Việt thân thiện của cô giáo
   VI_QUESTIONS: [
@@ -898,6 +899,9 @@ const QuizScreen = {
         this.nextQuestionData = this.prepareQuestionData();
       }
     }, 600);
+
+    // Nhắc nhẹ từ linh vật Bơ 🥑 nếu bé ngập ngừng > 8s
+    this.scheduleIdleHint();
   },
 
   // Phát chuỗi âm thanh tiếng Việt -> tiếng Anh liền mạch không ngắt quãng
@@ -1032,11 +1036,15 @@ const QuizScreen = {
   // Xử lý khi bé chạm chọn ô (Âm thanh 0ms cho cả Đúng & Sai + Khóa chống bấm đè)
   async handleSelect(chosenId, cardElementId) {
     if (this.isLocked) return;
+    this.clearHintTimer();
 
     const cardEl = document.getElementById(cardElementId);
     const feedbackEl = document.getElementById("quiz-feedback");
 
     if (chosenId === this.currentWord.id) {
+      if (window.AppState && typeof AppState.clearWeakWord === "function" && this.currentWord) {
+        AppState.clearWeakWord(this.currentWord.id);
+      }
       // ĐÚNG Ô! KHÓA TỨC THÌ ĐỂ CHỐNG BẤM ĐÈ
       this.isLocked = true;
       this.streak++;
@@ -1107,6 +1115,9 @@ const QuizScreen = {
       }, remainingWait);
 
     } else {
+      if (window.AppState && typeof AppState.recordWeakWord === "function" && this.currentWord) {
+        AppState.recordWeakWord(this.currentWord);
+      }
       // CHỌN NHẦM: KHÓA TẠM THỜI ĐỂ CHỐNG BẤM LIÊN TỤC GÂY CÂM TIẾNG
       this.isLocked = true;
       this.streak = 0;
@@ -1168,9 +1179,39 @@ const QuizScreen = {
     }
   },
 
+  clearHintTimer() {
+    if (this.hintTimer) {
+      clearTimeout(this.hintTimer);
+      this.hintTimer = null;
+    }
+  },
+
+  // Sau 8 giây bé chưa chọn, linh vật Bơ 🥑 hiện gợi ý nhẹ chữ cái đầu + nghĩa
+  scheduleIdleHint() {
+    this.clearHintTimer();
+    const targetWord = this.currentWord;
+    if (!targetWord) return;
+    this.hintTimer = setTimeout(() => {
+      this.hintTimer = null;
+      const quizEl = document.getElementById("screen-quiz");
+      if (this.isLocked || !this.currentWord || this.currentWord.id !== targetWord.id) return;
+      if (quizEl && quizEl.classList.contains("hidden")) return;
+
+      if (typeof this.setMascot === "function") {
+        this.setMascot("encourage");
+      }
+      const firstChar = (targetWord.en || "").trim().charAt(0).toUpperCase();
+      const feedbackEl = document.getElementById("quiz-feedback");
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `<span class="text-amber-800 font-bold text-xs sm:text-sm">🥑 Bơ gợi ý: Bắt đầu bằng chữ <strong class="text-rose-600">"${firstChar}"</strong> (${targetWord.vi}) nhé!</span>`;
+      }
+    }, 8000);
+  },
+
   // Dọn dẹp timer & âm thanh khi rời màn hình Quiz
   cleanup() {
     this.isLocked = false;
+    this.clearHintTimer();
     this.clearTimers();
     if (window.AppState && typeof AppState.stopAudio === "function") {
       AppState.stopAudio();
