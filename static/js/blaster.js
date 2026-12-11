@@ -23,6 +23,9 @@ const BlasterScreen = {
 
   // Space Entities
   starsBg: [],
+  _nebulaGrad: null,
+  _nebulaW: 0,
+  _nebulaH: 0,
   warpTimer: 0,
   ship: { x: 135, y: 230, baseY: 230, bobPhase: 0, recoil: 0, flash: 0 },
   asteroid: {
@@ -55,6 +58,11 @@ const BlasterScreen = {
   speechRecognition: null,
   speechTimeoutTimer: null,
   isListening: false,
+  isPlayingSample: false,
+  _isStarting: false,
+  _lastSpeechTapAt: 0,
+  _lastSampleAt: 0,
+  _lastStartAt: 0,
   lastPraise: "",
   lastEnPraise: "",
 
@@ -113,43 +121,51 @@ const BlasterScreen = {
 
   // Khởi tạo màn chơi theo chủ đề đang chọn (5 từ mỗi chặng bay)
   start(topicArg) {
-    this.cleanup();
-    this.isActive = true;
+    const now = Date.now();
+    if (this._isStarting || now - (this._lastStartAt || 0) < 400) return;
+    this._isStarting = true;
+    this._lastStartAt = now;
 
-    const fallbackTopic = (window.AppState && AppState.topics && AppState.topics[0]) || {
-      id: "default",
-      title: "Vũ trụ Từ vựng",
-      icon: "🚀",
-      words: []
-    };
-    const chosenTopic = topicArg || (window.AppState && AppState.currentTopic) || fallbackTopic;
-    this.topic = chosenTopic;
+    try {
+      this.cleanup();
+      this.isActive = true;
 
-    const pool = Array.isArray(chosenTopic.words) ? chosenTopic.words : [];
-    const shuffled = this.shuffle(pool);
-    this.words = shuffled.slice(0, Math.min(5, shuffled.length));
-    this.totalTargets = this.words.length;
-    this.currentIndex = 0;
-    this.combo = 0;
-    this.failCount = 0;
-    this.starsEarned = 0;
-    this.isFiring = false;
-    this.isDestroyed = false;
-    this.failCount = 0;
-    this.isVictory = false;
-    this.warpTimer = 0;
+      const fallbackTopic = (window.AppState && AppState.topics && AppState.topics[0]) || {
+        id: "default",
+        title: "Vũ trụ Từ vựng",
+        icon: "🚀",
+        words: []
+      };
+      const chosenTopic = topicArg || (window.AppState && AppState.currentTopic) || fallbackTopic;
+      this.topic = chosenTopic;
 
-    this.getAudioContext();
-    this.renderShell();
+      const pool = Array.isArray(chosenTopic.words) ? chosenTopic.words : [];
+      const shuffled = this.shuffle(pool);
+      this.words = shuffled.slice(0, Math.min(5, shuffled.length));
+      this.totalTargets = this.words.length;
+      this.currentIndex = 0;
+      this.combo = 0;
+      this.failCount = 0;
+      this.starsEarned = 0;
+      this.isFiring = false;
+      this.isDestroyed = false;
+      this.isVictory = false;
+      this.warpTimer = 0;
 
-    if (this.totalTargets === 0) {
-      this.renderEmptyState();
-      return;
+      this.getAudioContext();
+      this.renderShell();
+
+      if (this.totalTargets === 0) {
+        this.renderEmptyState();
+        return;
+      }
+
+      this.initCanvas();
+      this.loadCurrentTarget();
+      this.startLoop();
+    } finally {
+      this._isStarting = false;
     }
-
-    this.initCanvas();
-    this.loadCurrentTarget();
-    this.startLoop();
   },
 
   renderEmptyState() {
@@ -178,7 +194,7 @@ const BlasterScreen = {
       <div class="w-full h-full flex flex-col justify-between rounded-[2rem] bg-gradient-to-b from-[#0B1026] via-[#131C42] to-[#1B234A] border-4 border-indigo-400/30 shadow-2xl overflow-hidden relative select-none">
         
         <!-- 1. THANH TRÊN: VỀ NHÀ, CHỦ ĐỀ & 5 VIÊN PHA LÊ TIẾN ĐỘ -->
-        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-slate-950/60 backdrop-blur-md border-b border-indigo-400/20 shrink-0">
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-slate-950/85 border-b border-indigo-400/20 shrink-0">
           <div class="flex items-center gap-2 sm:gap-3">
             <button onclick="BlasterScreen.goHome()" aria-label="Về trang chủ" class="px-3 sm:px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-xs sm:text-sm border border-white/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer">
               <span>🏠</span>
@@ -209,13 +225,13 @@ const BlasterScreen = {
           <canvas id="blaster-canvas" class="absolute inset-0 w-full h-full block"></canvas>
 
           <!-- Nhãn HUD trạng thái nhẹ trên sàn bay -->
-          <div id="blaster-feedback-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-slate-900/75 border border-cyan-400/40 text-cyan-100 font-black text-xs sm:text-sm shadow-lg backdrop-blur-sm whitespace-nowrap transition-all">
+          <div id="blaster-feedback-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-slate-900/90 border border-cyan-400/40 text-cyan-100 font-black text-xs sm:text-sm shadow-lg whitespace-nowrap transition-all">
             🚀 Khóa mục tiêu! Bé đọc to từ tiếng Anh để bắn nhé!
           </div>
 
           <!-- Thẻ từ tiếng Anh khóa ngay dưới Thiên Thạch bên phải -->
           <div id="blaster-word-hud" class="pointer-events-none absolute bottom-3 right-4 sm:right-10 md:right-16 z-10 flex flex-col items-center transition-all duration-300">
-            <div class="px-4 sm:px-6 py-2 rounded-2xl bg-slate-950/85 border-2 border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.45)] backdrop-blur-md text-center">
+            <div class="px-4 sm:px-6 py-2 rounded-2xl bg-slate-950/90 border-2 border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.45)] text-center">
               <div id="blaster-word-en" class="text-xl sm:text-3xl font-black text-white tracking-wide capitalize leading-tight">...</div>
               <div id="blaster-word-vi" class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">...</div>
             </div>
@@ -223,7 +239,7 @@ const BlasterScreen = {
         </div>
 
         <!-- 3. BẢNG ĐIỀU KHIỂN ĐÁY MÀN HÌNH -->
-        <div class="relative z-20 px-3 sm:px-6 py-3 bg-slate-950/75 backdrop-blur-md border-t border-indigo-400/20 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-4 shrink-0">
+        <div class="relative z-20 px-3 sm:px-6 py-3 bg-slate-950/90 border-t border-indigo-400/20 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-4 shrink-0">
           <button id="btn-blaster-listen" onclick="BlasterScreen.playSample()" aria-label="Nghe mẫu từ vựng" class="px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-black text-sm sm:text-base shadow-lg shadow-sky-500/30 border-2 border-sky-200/60 flex items-center gap-2 transition-all cursor-pointer">
             <span class="text-lg sm:text-xl" aria-hidden="true">🔊</span>
             <span>Nghe mẫu</span>
@@ -240,7 +256,7 @@ const BlasterScreen = {
         </div>
 
         <!-- 4. MODAL RƯƠNG KHO BÁU VŨ TRỤ KHI HOÀN THÀNH CHẶNG -->
-        <div id="blaster-victory-modal" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div id="blaster-victory-modal" class="hidden absolute inset-0 z-30 bg-slate-950/90 flex items-center justify-center p-4">
           <div class="relative bg-gradient-to-b from-indigo-900 via-slate-900 to-indigo-950 rounded-[2.5rem] p-6 sm:p-8 max-w-md w-full border-4 border-amber-400 shadow-[0_0_50px_rgba(250,204,21,0.4)] text-center text-white">
             <div class="text-6xl sm:text-7xl mb-2 animate-bounce" aria-hidden="true">🧰✨</div>
             <h2 class="text-2xl sm:text-3xl font-black text-amber-300 tracking-tight mb-1">Rương Kho Báu Vũ Trụ!</h2>
@@ -281,6 +297,7 @@ const BlasterScreen = {
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this._nebulaGrad = null;
 
       this.ship.x = Math.max(92, Math.min(165, this.width * 0.16));
       this.ship.baseY = this.height * 0.5;
@@ -435,16 +452,24 @@ const BlasterScreen = {
   },
 
   async playSample() {
+    const now = Date.now();
+    if (this.isPlayingSample || now - (this._lastSampleAt || 0) < 400) return;
     const word = this.words[this.currentIndex];
     if (!word || !this.isActive) return;
 
-    if (window.LearnScreen && typeof LearnScreen.playRealSound === "function") {
-      LearnScreen.playRealSound(word.id);
-    }
-    if (window.AppState && typeof AppState.speakWord === "function") {
-      await AppState.speakWord(word.en, word.vi);
-    } else if (window.AppState && typeof AppState.speakText === "function") {
-      await AppState.speakText(word.en, "en");
+    this.isPlayingSample = true;
+    this._lastSampleAt = now;
+    try {
+      if (window.LearnScreen && typeof LearnScreen.playRealSound === "function") {
+        LearnScreen.playRealSound(word.id);
+      }
+      if (window.AppState && typeof AppState.speakWord === "function") {
+        await AppState.speakWord(word.en, word.vi);
+      } else if (window.AppState && typeof AppState.speakText === "function") {
+        await AppState.speakText(word.en, "en");
+      }
+    } finally {
+      this.isPlayingSample = false;
     }
   },
 
@@ -474,6 +499,8 @@ const BlasterScreen = {
     }
     if (rec) {
       try {
+        rec.onaudiostart = null;
+        rec.onspeechstart = null;
         rec.onstart = null;
         rec.onresult = null;
         rec.onerror = null;
@@ -492,6 +519,10 @@ const BlasterScreen = {
   // Đợt 2: Thu âm thực tế chuẩn Safari iPadOS (new SpeechRecognition + start() đồng bộ 0ms)
   triggerSpeechFire() {
     if (this.isFiring || this.isDestroyed || this.isVictory || !this.isActive) return;
+
+    const now = Date.now();
+    if (now - (this._lastSpeechTapAt || 0) < 400) return;
+    this._lastSpeechTapAt = now;
 
     if (this.isListening) {
       this.stopSpeechRecognition(false);
@@ -521,13 +552,52 @@ const BlasterScreen = {
 
     let hasHandledResult = false;
     let hasHandledError = false;
+    let latestInterimAlts = [];
+
+    const evaluateAndHandleAlts = (alts) => {
+      let evalRes = { bestScore: 0, bestTranscript: alts[0] || "" };
+      const topAlts = Array.isArray(alts) ? alts.slice(0, 10) : [];
+      if (window.LearnScreen && typeof LearnScreen.evaluatePronunciation === "function") {
+        evalRes = LearnScreen.evaluatePronunciation(word.en, topAlts);
+      } else if (window.LearnScreen && typeof LearnScreen.scoreSingleTranscript === "function") {
+        let best = 0;
+        let bestTxt = "";
+        topAlts.forEach(a => {
+          const s = LearnScreen.scoreSingleTranscript(word.en, a);
+          if (s > best) { best = s; bestTxt = a; }
+        });
+        evalRes = { bestScore: best, bestTranscript: bestTxt };
+      }
+
+      const score = Math.round(evalRes.bestScore || 0);
+      if (score >= 60) {
+        this.combo += 1;
+        this.updateComboUI();
+        this.setBanner(`🎯 ${score}% — Chuẩn rồi! Phóng đạn ${this.combo >= 3 ? "Cầu Vồng" : "Plasma"}!`);
+        this.firePlasmaVolley(false);
+      } else {
+        this.combo = 0;
+        this.updateComboUI();
+        this.handleLowPronunciationScore(score);
+      }
+    };
 
     try {
       const rec = new Rec();
       rec.lang = "en-US";
-      rec.interimResults = false;
-      rec.maxAlternatives = 5;
+      rec.interimResults = true;
+      rec.maxAlternatives = 10;
       this.speechRecognition = rec;
+
+      rec.onaudiostart = () => {
+        if (sessionId !== this.speechSessionId || !this.isListening) return;
+        this.setBanner(`🎙️ Mic đã sẵn sàng — Đậu đọc "${word.en}" nhé!`);
+      };
+
+      rec.onspeechstart = () => {
+        if (sessionId !== this.speechSessionId || !this.isListening) return;
+        this.setBanner(`🔊 Cô đang nghe thấy tiếng Đậu rồi...`);
+      };
 
       // Watchdog 7000ms: tự đặt lại isListening = false & khôi phục nút Micro nếu Safari nuốt mất onend
       this.speechTimeoutTimer = setTimeout(() => {
@@ -536,12 +606,37 @@ const BlasterScreen = {
           if (window.AppState && typeof AppState.restoreAfterSpeechRecognition === "function") {
             AppState.restoreAfterSpeechRecognition(appSessionId);
           }
+          if (!hasHandledResult && !hasHandledError && latestInterimAlts.length > 0) {
+            hasHandledResult = true;
+            evaluateAndHandleAlts(latestInterimAlts);
+            return;
+          }
           this.setBanner("🎙️ Hết giờ nghe rồi — Đậu chạm Micro đọc lại để bắn laser nhé!");
         }
       }, 7000);
 
       rec.onresult = async (event) => {
         if (sessionId !== this.speechSessionId || !this.isActive || hasHandledResult) return;
+
+        const results = event.results;
+        const lastResult = results && results.length > 0 ? results[results.length - 1] : null;
+        if (!lastResult) return;
+
+        const alts = [];
+        for (let i = 0; i < lastResult.length && i < 10; i++) {
+          if (lastResult[i] && lastResult[i].transcript) {
+            alts.push(lastResult[i].transcript);
+          }
+        }
+
+        if (lastResult.isFinal === false) {
+          if (alts.length > 0) {
+            latestInterimAlts = alts;
+            this.setBanner(`🔊 Cô nghe thoáng qua: "${alts[0]}"...`);
+          }
+          return;
+        }
+
         hasHandledResult = true;
 
         if (this.speechTimeoutTimer) {
@@ -558,41 +653,7 @@ const BlasterScreen = {
         }
         if (sessionId !== this.speechSessionId || !this.isActive) return;
 
-        const results = event.results;
-        const lastResult = results && results.length > 0 ? results[results.length - 1] : null;
-        const alts = [];
-        if (lastResult) {
-          for (let i = 0; i < lastResult.length && i < 5; i++) {
-            if (lastResult[i] && lastResult[i].transcript) {
-              alts.push(lastResult[i].transcript);
-            }
-          }
-        }
-
-        let evalRes = { bestScore: 0, bestTranscript: alts[0] || "" };
-        if (window.LearnScreen && typeof LearnScreen.evaluatePronunciation === "function") {
-          evalRes = LearnScreen.evaluatePronunciation(word.en, alts);
-        } else if (window.LearnScreen && typeof LearnScreen.scoreSingleTranscript === "function") {
-          let best = 0;
-          let bestTxt = "";
-          alts.forEach(a => {
-            const s = LearnScreen.scoreSingleTranscript(word.en, a);
-            if (s > best) { best = s; bestTxt = a; }
-          });
-          evalRes = { bestScore: best, bestTranscript: bestTxt };
-        }
-
-        const score = Math.round(evalRes.bestScore || 0);
-        if (score >= 70) {
-          this.combo += 1;
-          this.updateComboUI();
-          this.setBanner(`🎯 ${score}% — Chuẩn rồi! Phóng đạn ${this.combo >= 3 ? "Cầu Vồng" : "Plasma"}!`);
-          this.firePlasmaVolley(false);
-        } else {
-          this.combo = 0;
-          this.updateComboUI();
-          this.handleLowPronunciationScore(score);
-        }
+        evaluateAndHandleAlts(alts.length > 0 ? alts : latestInterimAlts);
       };
 
       rec.onerror = async (event) => {
@@ -615,6 +676,9 @@ const BlasterScreen = {
         const errCode = event && event.error ? event.error : "unknown";
         if (errCode === "not-allowed" || errCode === "service-not-allowed") {
           this.setBanner("🔒 Chưa bật quyền Micro — Bố mẹ cấp quyền hoặc nhấn ⚡ Bắn trợ giúp nhé!");
+        } else if (latestInterimAlts.length > 0 && errCode !== "aborted") {
+          hasHandledResult = true;
+          evaluateAndHandleAlts(latestInterimAlts);
         } else if (errCode === "no-speech") {
           this.setBanner("🤫 Cô chưa nghe rõ — Đậu chạm Micro và đọc to hơn chút nhé!");
         } else if (errCode !== "aborted") {
@@ -638,6 +702,11 @@ const BlasterScreen = {
         if (sessionId !== this.speechSessionId || !this.isActive) return;
 
         if (!hasHandledResult && !hasHandledError) {
+          if (latestInterimAlts.length > 0) {
+            hasHandledResult = true;
+            evaluateAndHandleAlts(latestInterimAlts);
+            return;
+          }
           this.setBanner("🤫 Cô chưa nghe thấy tiếng Đậu — Con chạm Micro đọc lại nhé!");
         }
       };
@@ -1119,19 +1188,22 @@ const BlasterScreen = {
 
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Nebula glow
-    const neb = ctx.createRadialGradient(this.width * 0.72, this.height * 0.42, 30, this.width * 0.65, this.height * 0.45, this.width * 0.6);
-    neb.addColorStop(0, "rgba(139, 92, 246, 0.22)");
-    neb.addColorStop(0.5, "rgba(14, 165, 233, 0.10)");
-    neb.addColorStop(1, "rgba(11, 16, 38, 0)");
-    ctx.fillStyle = neb;
+    // Nebula glow (cache gradient theo kích thước canvas)
+    if (!this._nebulaGrad || this._nebulaW !== this.width || this._nebulaH !== this.height) {
+      const neb = ctx.createRadialGradient(this.width * 0.72, this.height * 0.42, 30, this.width * 0.65, this.height * 0.45, this.width * 0.6);
+      neb.addColorStop(0, "rgba(139, 92, 246, 0.22)");
+      neb.addColorStop(0.5, "rgba(14, 165, 233, 0.10)");
+      neb.addColorStop(1, "rgba(11, 16, 38, 0)");
+      this._nebulaGrad = neb;
+      this._nebulaW = this.width;
+      this._nebulaH = this.height;
+    }
+    ctx.fillStyle = this._nebulaGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // 1. Sao nền + Turbo Warp streaks
+    // 1. Sao nền + Turbo Warp streaks (không gọi save/restore 75 lần mỗi frame)
     for (const s of this.starsBg) {
-      ctx.save();
       ctx.globalAlpha = s.alpha;
-      ctx.fillStyle = s.hue;
       if (this.warpTimer > 0) {
         ctx.strokeStyle = s.hue;
         ctx.lineWidth = s.size;
@@ -1140,12 +1212,13 @@ const BlasterScreen = {
         ctx.lineTo(s.x + 26 + s.size * 5, s.y);
         ctx.stroke();
       } else {
+        ctx.fillStyle = s.hue;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
 
     // 2. Đường ngắm laser mờ từ phi thuyền tới thiên thạch
     if (this.asteroid.visible && !this.isDestroyed) {
@@ -1498,6 +1571,7 @@ const BlasterScreen = {
 
   cleanup() {
     this.isActive = false;
+    this.isPlayingSample = false;
     this.stopSpeechRecognition(true);
     this.clearTimers();
     if (this.rafId) {
@@ -1508,6 +1582,10 @@ const BlasterScreen = {
       window.removeEventListener("resize", this._onResize);
       window.removeEventListener("orientationchange", this._onResize);
       this._onResize = null;
+    }
+    this._nebulaGrad = null;
+    if (this.imageCache && this.imageCache.size > 20) {
+      this.imageCache.clear();
     }
     this.projectiles = [];
     this.flashes = [];

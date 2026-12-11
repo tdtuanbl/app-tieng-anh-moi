@@ -326,16 +326,47 @@ const AppState = {
     }
   },
 
-  // Điều hướng chuyển 5 màn hình
+  // Điều hướng chuyển 5 màn hình & dọn dẹp tài nguyên/âm thanh/vòng lặp màn hình cũ
   showScreen(screenId) {
+    this.stopAudio();
     if (screenId !== "screen-learn" && window.LearnScreen) {
       if (typeof window.LearnScreen.stopSpeechRecognition === "function") {
         window.LearnScreen.stopSpeechRecognition(true);
       }
+      if (typeof window.LearnScreen.stopRealSound === "function") {
+        window.LearnScreen.stopRealSound();
+      }
+      if (window.LearnScreen.advanceTimer) {
+        clearTimeout(window.LearnScreen.advanceTimer);
+        window.LearnScreen.advanceTimer = null;
+      }
+      window.LearnScreen.isSpeaking = false;
     }
     if (screenId !== "screen-blaster" && window.BlasterScreen) {
       if (typeof window.BlasterScreen.cleanup === "function") {
         window.BlasterScreen.cleanup();
+      }
+    }
+    if (screenId !== "screen-racer" && window.RacerScreen) {
+      if (typeof window.RacerScreen.cleanup === "function") {
+        window.RacerScreen.cleanup();
+      } else if (typeof window.RacerScreen.stop === "function") {
+        window.RacerScreen.stop();
+      }
+      window.RacerScreen.isRacing = false;
+      window.RacerScreen.isWaitingForQuestion = false;
+      window.RacerScreen.isSpawningWave = false;
+      window.RacerScreen.nextWaveData = null;
+      if (window.RacerScreen.animId) {
+        cancelAnimationFrame(window.RacerScreen.animId);
+        window.RacerScreen.animId = null;
+      }
+    }
+    if (screenId !== "screen-quiz" && window.QuizScreen) {
+      if (typeof window.QuizScreen.cleanup === "function") {
+        window.QuizScreen.cleanup();
+      } else if (typeof window.QuizScreen.stop === "function") {
+        window.QuizScreen.stop();
       }
     }
 

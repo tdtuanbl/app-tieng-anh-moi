@@ -1117,12 +1117,15 @@ const LearnScreen = {
     }
   },
 
-  // Pháo giấy Confetti mini bung tỏa tại nút hoặc thẻ
+  // Pháo giấy Confetti mini bung tỏa tại nút hoặc thẻ (gom batch 1 Fragment + 1 timer dọn dẹp)
   triggerConfetti(anchorEl) {
     if (!anchorEl) return;
     const rect = anchorEl.getBoundingClientRect();
     const colors = ["#f59e0b", "#10b981", "#38bdf8", "#ec4899", "#8b5cf6", "#facc15"];
     const count = 16;
+    const frag = document.createDocumentFragment();
+    const items = [];
+
     for (let i = 0; i < count; i++) {
       const piece = document.createElement("div");
       const size = 6 + Math.random() * 8;
@@ -1135,20 +1138,32 @@ const LearnScreen = {
       piece.style.top = `${rect.top + rect.height / 2}px`;
       piece.style.transform = "translate(0, 0)";
       piece.style.transition = "transform 0.65s cubic-bezier(0.1, 0.8, 0.3, 1), opacity 0.65s ease-out";
-      document.body.appendChild(piece);
+      frag.appendChild(piece);
 
       const angle = (i / count) * 2 * Math.PI + (Math.random() - 0.5) * 0.5;
       const distance = 40 + Math.random() * 70;
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance - 20;
-
-      requestAnimationFrame(() => {
-        piece.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`;
-        piece.style.opacity = "0";
+      items.push({
+        piece,
+        dx: Math.cos(angle) * distance,
+        dy: Math.sin(angle) * distance - 20,
+        rot: Math.random() * 360
       });
-
-      setTimeout(() => piece.remove(), 700);
     }
+
+    document.body.appendChild(frag);
+
+    requestAnimationFrame(() => {
+      for (const item of items) {
+        item.piece.style.transform = `translate(${item.dx}px, ${item.dy}px) rotate(${item.rot}deg)`;
+        item.piece.style.opacity = "0";
+      }
+    });
+
+    setTimeout(() => {
+      for (const item of items) {
+        item.piece.remove();
+      }
+    }, 700);
   },
 
   // Ngôi sao vàng bay vút từ thẻ lên thanh điểm số Header
@@ -1178,9 +1193,10 @@ const LearnScreen = {
       star.remove();
       if (targetEl) {
         targetEl.classList.remove("scale-125");
-        void targetEl.offsetWidth;
-        targetEl.classList.add("scale-125", "transition-transform");
-        setTimeout(() => targetEl.classList.remove("scale-125"), 250);
+        requestAnimationFrame(() => {
+          targetEl.classList.add("scale-125", "transition-transform");
+          setTimeout(() => targetEl.classList.remove("scale-125"), 250);
+        });
       }
     }, 750);
   },
@@ -1267,7 +1283,7 @@ const LearnScreen = {
         sumWordScore += bestWordMatch;
       }
       const avgMultiWordScore = Math.round(sumWordScore / targetWords.length);
-      if (avgMultiWordScore >= 70) return avgMultiWordScore;
+      if (avgMultiWordScore >= 60) return avgMultiWordScore;
     }
 
     // 3. Khoảng cách Levenshtein chuẩn hóa trên chuỗi gốc
@@ -1300,14 +1316,14 @@ const LearnScreen = {
     return Math.min(100, bestScore);
   },
 
-  // So khớp toàn bộ Top-5 alternatives trả về điểm cao nhất
+  // So khớp toàn bộ Top-10 alternatives trả về điểm cao nhất
   evaluatePronunciation(targetWord, alternatives) {
     let bestScore = 0;
     let bestTranscript = "";
     if (!Array.isArray(alternatives) || alternatives.length === 0) {
       return { bestScore: 0, bestTranscript: "" };
     }
-    alternatives.slice(0, 5).forEach(alt => {
+    alternatives.slice(0, 10).forEach(alt => {
       const score = this.scoreSingleTranscript(targetWord, alt);
       if (score > bestScore || (score === bestScore && !bestTranscript)) {
         bestScore = score;
@@ -1392,14 +1408,23 @@ const LearnScreen = {
     const state = this.speechFeedbackState;
     if (!state) {
       feedbackBox.className = "mt-2 w-full max-w-xl mx-auto text-center text-xs sm:text-sm font-bold text-slate-500";
-      feedbackBox.innerHTML = `<span>🔒 Đậu hãy chạm <strong>"🎙️ Đậu nói thử nào!"</strong> và đọc đạt từ <strong>70%</strong> để mở khóa nút đi tiếp nhé!</span>`;
+      feedbackBox.innerHTML = `<span>🔒 Đậu hãy chạm <strong>"🎙️ Đậu nói thử nào!"</strong> và đọc đạt từ <strong>60%</strong> để mở khóa nút đi tiếp nhé!</span>`;
       return;
     }
 
     if (state.type === "listening") {
-      feedbackBox.className = "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-pink-50 border border-pink-200 text-pink-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 animate-pulse";
+      const isSpeechDetected = state.status === "speech_detected";
+      const isAudioReady = state.status === "audio_ready";
+      feedbackBox.className = isSpeechDetected
+        ? "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-xs sm:text-sm font-black flex items-center justify-center gap-2 animate-pulse"
+        : "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-pink-50 border border-pink-200 text-pink-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 animate-pulse";
       const interimText = state.interim ? ` (Cô nghe: "${state.interim}")` : "";
-      feedbackBox.innerHTML = `<span>🎤 Cô đang lắng nghe Đậu phát âm...${interimText}</span>`;
+      const labelText = isSpeechDetected
+        ? "🔊 Cô đang nghe thấy tiếng Đậu rồi..."
+        : isAudioReady
+          ? "🎙️ Mic đã mở — Đậu nói to lên nhé!"
+          : "🎤 Cô đang lắng nghe Đậu phát âm...";
+      feedbackBox.innerHTML = `<span>${labelText}${interimText}</span>`;
     } else if (state.type === "success") {
       feedbackBox.className = "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 text-sm sm:text-base font-black flex items-center justify-center gap-2 shadow-sm";
       feedbackBox.innerHTML = `<span>🎉 Chuẩn ${state.score}% — Giỏi quá Đậu ơi!</span>`;
@@ -1416,7 +1441,7 @@ const LearnScreen = {
       const score = typeof state.score === "number" ? state.score : 0;
       feedbackBox.className = "mt-2 w-full max-w-xl mx-auto px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold flex flex-col items-center gap-1.5 shadow-sm";
       feedbackBox.innerHTML = `
-        <span>🔄 Mới đạt ${score}% (cần 70%) — Đậu đọc lại to và rõ hơn nhé!</span>
+        <span>🔄 Mới đạt ${score}% (cần 60%) — Đậu đọc lại to và rõ hơn nhé!</span>
         <div class="w-48 sm:w-64 h-2 bg-amber-200/80 rounded-full overflow-hidden">
           <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-300" style="width: ${Math.max(4, score)}%"></div>
         </div>
@@ -1445,6 +1470,8 @@ const LearnScreen = {
         rec._markManualStop();
       }
       try {
+        rec.onaudiostart = null;
+        rec.onspeechstart = null;
         rec.onstart = null;
         rec.onresult = null;
         rec.onerror = null;
@@ -1506,7 +1533,7 @@ const LearnScreen = {
     try {
       const recognition = new SpeechRec();
       recognition.lang = "en-US";
-      recognition.maxAlternatives = 5;
+      recognition.maxAlternatives = 10;
       recognition.interimResults = true;
       recognition.continuous = false;
 
@@ -1515,12 +1542,30 @@ const LearnScreen = {
       };
       this.speechRecognition = recognition;
 
+      recognition.onaudiostart = () => {
+        if (isStaleSession() || this.speechRecognition !== recognition) return;
+        this.speechFeedbackState = { type: "listening", status: "audio_ready", interim: "" };
+        this.updateSpeechUI();
+      };
+
+      recognition.onspeechstart = () => {
+        if (isStaleSession() || this.speechRecognition !== recognition) return;
+        const prevInterim = (this.speechFeedbackState && this.speechFeedbackState.interim) || "";
+        this.speechFeedbackState = { type: "listening", status: "speech_detected", interim: prevInterim };
+        this.updateSpeechUI();
+      };
+
       // Watchdog 7000ms: tự giải phóng mic & đặt lại UI nếu Safari iPadOS nuốt mất onend/onresult
       this.speechTimeoutTimer = setTimeout(() => {
         if (!isStaleSession() && this.isListening) {
           this.stopSpeechRecognition(false);
           if (window.AppState && typeof AppState.restoreAfterSpeechRecognition === "function") {
             AppState.restoreAfterSpeechRecognition(sessionId);
+          }
+          if (!hasHandledResult && !hasHandledError && latestInterimAlts.length > 0) {
+            hasHandledResult = true;
+            this.handleSpeechEvaluationResult(latestInterimAlts);
+            return;
           }
           const feedbackBox = document.getElementById("speech-feedback-box");
           if (feedbackBox) {
@@ -1538,7 +1583,7 @@ const LearnScreen = {
 
         const lastResult = results[results.length - 1];
         const alts = [];
-        for (let i = 0; i < lastResult.length && i < 5; i++) {
+        for (let i = 0; i < lastResult.length && i < 10; i++) {
           if (lastResult[i] && lastResult[i].transcript) {
             alts.push(lastResult[i].transcript);
           }
@@ -1557,10 +1602,10 @@ const LearnScreen = {
             await AppState.restoreAfterSpeechRecognition(sessionId);
           }
           if (isStaleSession()) return;
-          this.handleSpeechEvaluationResult(alts);
+          this.handleSpeechEvaluationResult(alts.length > 0 ? alts : latestInterimAlts);
         } else if (alts.length > 0) {
           latestInterimAlts = alts;
-          this.speechFeedbackState = { type: "listening", interim: alts[0] };
+          this.speechFeedbackState = { type: "listening", status: "speech_detected", interim: alts[0] };
           this.updateSpeechUI();
         }
       };
@@ -1665,14 +1710,14 @@ const LearnScreen = {
     }
   },
 
-  // Phân nhánh kết quả chấm điểm phát âm (>= 70% vs < 70%)
+  // Phân nhánh kết quả chấm điểm phát âm (>= 60% vs < 60%)
   handleSpeechEvaluationResult(alternatives) {
     const word = this.words[this.currentIndex];
     if (!word) return;
 
     const { bestScore, bestTranscript } = this.evaluatePronunciation(word.en, alternatives);
 
-    if (bestScore >= 70) {
+    if (bestScore >= 60) {
       const shouldAutoConfirm = !this.isPronunciationPassed && !this.isConfirmingFromSpeech;
       this.isPronunciationPassed = true;
       this.speechFeedbackState = { type: "success", score: bestScore, text: bestTranscript };
@@ -1785,10 +1830,70 @@ const LearnScreen = {
     return 0;
   },
 
+  // Tiêm CSS tĩnh cho thẻ 3D một lần duy nhất thay vì tái tạo mỗi lần chuyển từ
+  ensureStylesInjected() {
+    if (typeof document === "undefined" || !document.head) return;
+    if (document.getElementById("learn-screen-styles")) return;
+    const style = document.createElement("style");
+    style.id = "learn-screen-styles";
+    style.textContent = `
+      .flashcard-3d-wrap {
+        perspective: 1000px;
+        -webkit-perspective: 1000px;
+      }
+      .flashcard-3d-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        -webkit-transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.34, 1.25, 0.64, 1);
+      }
+      .flashcard-3d-inner.is-flipped {
+        transform: rotateY(180deg);
+        -webkit-transform: rotateY(180deg);
+      }
+      .flashcard-face {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 2.5rem;
+      }
+      .flashcard-front {
+        transform: rotateY(0deg);
+        -webkit-transform: rotateY(0deg);
+        z-index: 2;
+      }
+      .flashcard-back {
+        transform: rotateY(180deg);
+        -webkit-transform: rotateY(180deg);
+        z-index: 1;
+      }
+      @keyframes speakWaveBar {
+        0%, 100% { transform: scaleY(0.35); opacity: 0.7; }
+        50% { transform: scaleY(1); opacity: 1; }
+      }
+      .speak-wave-bar {
+        width: 4px;
+        height: 20px;
+        border-radius: 9999px;
+        background-color: #ffffff;
+        transform-origin: center;
+        animation: speakWaveBar 0.75s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(style);
+  },
+
   // Hiển thị giao diện màn hình học
   render() {
     const container = document.getElementById("screen-learn");
     if (!container) return;
+
+    this.ensureStylesInjected();
 
     const word = this.words[this.currentIndex];
     const total = this.words.length;
@@ -1796,56 +1901,6 @@ const LearnScreen = {
     const learnedCount = this.getLearnedCount();
 
     container.innerHTML = `
-      <style>
-        .flashcard-3d-wrap {
-          perspective: 1000px;
-          -webkit-perspective: 1000px;
-        }
-        .flashcard-3d-inner {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          transform-style: preserve-3d;
-          -webkit-transform-style: preserve-3d;
-          transition: transform 0.55s cubic-bezier(0.34, 1.25, 0.64, 1);
-        }
-        .flashcard-3d-inner.is-flipped {
-          transform: rotateY(180deg);
-          -webkit-transform: rotateY(180deg);
-        }
-        .flashcard-face {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-          border-radius: 2.5rem;
-        }
-        .flashcard-front {
-          transform: rotateY(0deg);
-          -webkit-transform: rotateY(0deg);
-          z-index: 2;
-        }
-        .flashcard-back {
-          transform: rotateY(180deg);
-          -webkit-transform: rotateY(180deg);
-          z-index: 1;
-        }
-        @keyframes speakWaveBar {
-          0%, 100% { transform: scaleY(0.35); opacity: 0.7; }
-          50% { transform: scaleY(1); opacity: 1; }
-        }
-        .speak-wave-bar {
-          width: 4px;
-          height: 20px;
-          border-radius: 9999px;
-          background-color: #ffffff;
-          transform-origin: center;
-          animation: speakWaveBar 0.75s ease-in-out infinite;
-        }
-      </style>
-
       <div class="w-full min-h-full flex flex-col justify-between max-w-4xl mx-auto py-1 sm:py-2 relative">
         
         <!-- BANNER PHẢN HỒI KHEN NGỢI LIỀN MẠCH -->

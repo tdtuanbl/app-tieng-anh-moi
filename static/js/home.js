@@ -416,36 +416,45 @@ const HomeScreen = {
 
   // Khởi động hoạt động tương ứng (Mở khóa AudioContext và quyền phát âm thanh ngay trên user gesture)
   startActivity(type) {
-    this.closeTopicModal();
-    if (window.AppState) {
-      AppState.stopAudio();
-      if (AppState.audioPlayer) {
-        AppState.audioPlayer.play().catch(() => {});
+    const now = Date.now();
+    if (this._isStartingActivity || now - (this._lastActivityStartAt || 0) < 450) return;
+    this._isStartingActivity = true;
+    this._lastActivityStartAt = now;
+
+    try {
+      this.closeTopicModal();
+      if (window.AppState) {
+        AppState.stopAudio();
+        if (AppState.audioPlayer) {
+          AppState.audioPlayer.play().catch(() => {});
+        }
       }
-    }
-    if (type === "learn") {
-      AppState.showScreen("screen-learn");
-      if (window.LearnScreen && typeof window.LearnScreen.start === "function") {
-        window.LearnScreen.start();
+      if (type === "learn") {
+        AppState.showScreen("screen-learn");
+        if (window.LearnScreen && typeof window.LearnScreen.start === "function") {
+          window.LearnScreen.start();
+        }
+      } else if (type === "quiz") {
+        if (window.QuizScreen && typeof window.QuizScreen.getAudioContext === "function") {
+          window.QuizScreen.getAudioContext();
+        }
+        AppState.showScreen("screen-quiz");
+        if (window.QuizScreen && typeof window.QuizScreen.start === "function") {
+          window.QuizScreen.start();
+        }
+      } else if (type === "racer") {
+        AppState.showScreen("screen-racer");
+        if (window.RacerScreen && typeof window.RacerScreen.start === "function") {
+          window.RacerScreen.start();
+        }
+      } else if (type === "blaster") {
+        AppState.showScreen("screen-blaster");
+        if (window.BlasterScreen && typeof window.BlasterScreen.start === "function") {
+          window.BlasterScreen.start(AppState.currentTopic);
+        }
       }
-    } else if (type === "quiz") {
-      if (window.QuizScreen && typeof window.QuizScreen.getAudioContext === "function") {
-        window.QuizScreen.getAudioContext();
-      }
-      AppState.showScreen("screen-quiz");
-      if (window.QuizScreen && typeof window.QuizScreen.start === "function") {
-        window.QuizScreen.start();
-      }
-    } else if (type === "racer") {
-      AppState.showScreen("screen-racer");
-      if (window.RacerScreen && typeof window.RacerScreen.start === "function") {
-        window.RacerScreen.start();
-      }
-    } else if (type === "blaster") {
-      AppState.showScreen("screen-blaster");
-      if (window.BlasterScreen && typeof window.BlasterScreen.start === "function") {
-        window.BlasterScreen.start(AppState.currentTopic);
-      }
+    } finally {
+      this._isStartingActivity = false;
     }
   }
 };
