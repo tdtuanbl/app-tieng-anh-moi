@@ -771,6 +771,14 @@ const RacerScreen = {
         .siren-amber {
           animation: sirenFlashAmber 0.5s infinite alternate;
         }
+        @keyframes carLunge {
+          0% { transform: translateY(0) scale(1); }
+          35% { transform: translateY(-28px) scale(1.08); }
+          100% { transform: translateY(0) scale(1); }
+        }
+        .car-lunge {
+          animation: carLunge 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
       </style>
 
       <div class="w-full flex-1 flex flex-col justify-between max-w-5xl mx-auto py-1 relative select-none">
@@ -1203,8 +1211,8 @@ const RacerScreen = {
       }
     }
 
-    // XỬ LÝ VA CHẠM KHI CỤM THẺ ĐI NGANG QUA ĐẦU XE (tại 68% chiều cao đường đua)
-    if (!this.collisionHandled && topPercentage >= 68) {
+    // XỬ LÝ VA CHẠM KHI CỤM THẺ ĐI NGANG QUA MŨI XE (tại 50% chiều cao đường đua)
+    if (!this.collisionHandled && topPercentage >= 50) {
       this.collisionHandled = true;
       this.handleCollision(topPercentage);
     }
@@ -1329,9 +1337,9 @@ const RacerScreen = {
       }, 1000);
     };
 
-    // Đợi tín hiệu âm thanh bắt đầu phát thực sự (hoặc tối đa 4500ms an toàn nếu tắt tiếng / mạng chậm)
+    // Đợi tín hiệu âm thanh bắt đầu phát thực sự (hoặc tối đa 2500ms an toàn nếu tắt tiếng / mạng chậm)
     const promptPromise = this.playQuestionPrompt(releaseWave);
-    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 4500));
+    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 2500));
     await Promise.race([promptPromise, timeoutPromise]);
     releaseWave();
   },
@@ -1493,7 +1501,16 @@ const RacerScreen = {
       // Âm thanh chiến thắng Ting-ting tức thì 0ms
       this.playVictoryChime();
 
-      // Hiệu ứng chớp sáng rực rỡ khung xe (Car Victory Flash)
+      // Hiệu ứng xe lao vút tới phía trước (car-lunge) + chớp sáng rực rỡ khung xe
+      const playerCar = document.getElementById("player-car");
+      if (playerCar) {
+        playerCar.classList.remove("car-lunge");
+        void playerCar.offsetWidth;
+        playerCar.classList.add("car-lunge");
+        setTimeout(() => {
+          if (playerCar) playerCar.classList.remove("car-lunge");
+        }, 420);
+      }
       const carInner = document.getElementById("car-inner");
       if (carInner) {
         carInner.classList.remove("car-victory-flash");
