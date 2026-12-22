@@ -18,9 +18,9 @@ const RacerScreen = {
   waveStartTime: null,
   collisionHandled: false,
   cardsState: [
-    { hit: false, freezeTop: 0 },
-    { hit: false, freezeTop: 0 },
-    { hit: false, freezeTop: 0 }
+    { hit: false, freezeY: 0 },
+    { hit: false, freezeY: 0 },
+    { hit: false, freezeY: 0 }
   ],
   targetLaneIndex: 1,
   lastQuestionIndex: -1,
@@ -32,6 +32,22 @@ const RacerScreen = {
   nextWaveData: null,
   webAudioCtx: null,
   isGarageAtStart: true,
+  domCache: null,
+  trackMetrics: {
+    trackWidth: 600,
+    trackHeight: 420,
+    cardHeight: 160,
+    startY: 8,
+    hitY: 180,
+    exitY: 460
+  },
+  shatterTimer: null,
+  rumbleTimer: null,
+  lungeTimer: null,
+  flashTimer: null,
+  bounceTimer: null,
+  steerTimer: null,
+  resizeHandler: null,
 
   // Các mẫu câu hỏi sinh động của cô giáo xoay vòng ngẫu nhiên
   QUESTION_TEMPLATES: [
@@ -711,44 +727,114 @@ const RacerScreen = {
           clip-path: polygon(28% 100%, 72% 100%, 100% 0, 0 0);
           background: linear-gradient(to top, rgba(254, 240, 138, 0.45) 0%, rgba(254, 240, 138, 0.15) 60%, transparent 100%);
         }
+        .racer-card {
+          top: 0;
+          will-change: transform;
+          transform: translate3d(0, 0, 0);
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+        }
         @keyframes trackRumble {
-          0%, 100% { transform: translate(0, 0); }
-          20% { transform: translate(-4px, 3px); }
-          40% { transform: translate(4px, -3px); }
-          60% { transform: translate(-3px, -2px); }
-          80% { transform: translate(3px, 2px); }
+          0%, 100% { transform: translate3d(0, 0, 0); }
+          20% { transform: translate3d(-4px, 3px, 0); }
+          40% { transform: translate3d(4px, -3px, 0); }
+          60% { transform: translate3d(-3px, -2px, 0); }
+          80% { transform: translate3d(3px, 2px, 0); }
         }
         .track-rumble {
-          animation: trackRumble 0.35s ease-out;
+          animation: trackRumble 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
         @keyframes cardShakeWrong {
-          0%, 100% { transform: translateX(0); }
-          20%, 60% { transform: translateX(-8px); }
-          40%, 80% { transform: translateX(8px); }
+          0%, 100% { transform: translate3d(0, 0, 0); }
+          20%, 60% { transform: translate3d(-8px, 0, 0); }
+          40%, 80% { transform: translate3d(8px, 0, 0); }
         }
         .shake-wrong {
-          animation: cardShakeWrong 0.4s ease-in-out;
+          animation: cardShakeWrong 0.38s ease-in-out;
           border-color: #f43f5e !important;
         }
         @keyframes shockwave {
-          0% { transform: scale(0.1); opacity: 1; border-width: 8px; }
-          100% { transform: scale(3); opacity: 0; border-width: 1px; }
+          0% { transform: translate3d(-50%, -50%, 0) scale(0.2); opacity: 0.95; }
+          100% { transform: translate3d(-50%, -50%, 0) scale(2.6); opacity: 0; }
+        }
+        .shatter-shockwave {
+          will-change: transform, opacity;
+          border: 5px solid #fcd34d;
+          animation: shockwave 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shatterShard {
+          0% {
+            transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy)), 0) scale(var(--sc, 0.35)) rotate(var(--rot));
+            opacity: 0;
+          }
+        }
+        .shatter-shard {
+          will-change: transform, opacity;
+          animation: shatterShard var(--dur, 640ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shatterLetter {
+          0% {
+            transform: translate3d(-50%, -50%, 0) scale(1.1) rotate(0deg);
+            opacity: 1;
+          }
+          22% {
+            transform: translate3d(calc(-50% + var(--dx) * 0.28), calc(-50% + var(--dy) * 0.28 - 10px), 0) scale(1.22) rotate(calc(var(--rot) * 0.25));
+            opacity: 1;
+          }
+          100% {
+            transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy)), 0) scale(0.55) rotate(var(--rot));
+            opacity: 0;
+          }
+        }
+        .shatter-letter {
+          will-change: transform, opacity;
+          animation: shatterLetter var(--dur, 720ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shatterStar {
+          0% {
+            transform: translate3d(-50%, -50%, 0) scale(0.45);
+            opacity: 1;
+          }
+          28% {
+            transform: translate3d(calc(-50% + var(--dx) * 0.38), calc(-50% + var(--dy) * 0.38), 0) scale(1.2);
+            opacity: 1;
+          }
+          100% {
+            transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy)), 0) scale(0.65);
+            opacity: 0;
+          }
+        }
+        .shatter-star {
+          will-change: transform, opacity;
+          animation: shatterStar var(--dur, 660ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes funBounce {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          25% { transform: translateY(-16px) rotate(-6deg); }
-          50% { transform: translateY(0) rotate(6deg); }
-          75% { transform: translateY(-8px) rotate(-3deg); }
+          0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+          25% { transform: translate3d(0, -14px, 0) rotate(-6deg); }
+          50% { transform: translate3d(0, 0, 0) rotate(6deg); }
+          75% { transform: translate3d(0, -7px, 0) rotate(-3deg); }
         }
         .car-bounce {
-          animation: funBounce 0.5s ease-in-out;
+          animation: funBounce 0.45s ease-in-out;
         }
         @keyframes carVictoryFlash {
-          0%, 100% { filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); transform: scale(1); }
-          50% { filter: drop-shadow(0 0 18px #facc15) drop-shadow(0 0 32px #f59e0b) brightness(1.25); transform: scale(1.1); }
+          0%, 100% { transform: scale3d(1, 1, 1); }
+          40% { transform: scale3d(1.1, 1.1, 1); }
         }
         .car-victory-flash {
-          animation: carVictoryFlash 0.55s ease-out;
+          animation: carVictoryFlash 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes carVictoryHalo {
+          0% { transform: translate3d(-50%, -50%, 0) scale(0.5); opacity: 0.9; }
+          100% { transform: translate3d(-50%, -50%, 0) scale(1.85); opacity: 0; }
+        }
+        .car-victory-halo {
+          will-change: transform, opacity;
+          animation: carVictoryHalo 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes sirenFlashRed {
           0%, 100% { fill: #ef4444; filter: drop-shadow(0 0 6px #ef4444); }
@@ -772,12 +858,13 @@ const RacerScreen = {
           animation: sirenFlashAmber 0.5s infinite alternate;
         }
         @keyframes carLunge {
-          0% { transform: translateY(0) scale(1); }
-          35% { transform: translateY(-28px) scale(1.08); }
-          100% { transform: translateY(0) scale(1); }
+          0% { transform: translate3d(0, 0, 0) scale(1); }
+          32% { transform: translate3d(0, -24px, 0) scale(1.07); }
+          100% { transform: translate3d(0, 0, 0) scale(1); }
         }
         .car-lunge {
-          animation: carLunge 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
+          animation: carLunge 0.36s cubic-bezier(0.22, 1, 0.36, 1);
         }
       </style>
 
@@ -851,29 +938,32 @@ const RacerScreen = {
 
           <!-- LÀN 0 (Trái) -->
           <div onclick="RacerScreen.switchLane(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();RacerScreen.switchLane(0);}" role="button" tabindex="0" aria-label="Lái xe vào làn bên trái" class="flex-1 h-full relative cursor-pointer active:bg-white/5 transition-colors flex justify-center z-10 focus:outline-none">
-            <div id="lane-item-0" class="absolute top-[2%] left-0 right-0 mx-auto w-[90%] max-w-[210px] bg-white rounded-[1.75rem] shadow-[0_12px_24px_rgba(0,0,0,0.35),0_4px_8px_rgba(0,0,0,0.2)] border-4 border-amber-300 border-b-[6px] border-b-amber-400 flex flex-col items-center justify-between p-2 text-center pointer-events-none overflow-hidden transition-opacity">
+            <div id="lane-item-0" class="racer-card absolute left-0 right-0 mx-auto w-[90%] max-w-[210px] pointer-events-none">
             </div>
           </div>
 
           <!-- LÀN 1 (Giữa) -->
           <div onclick="RacerScreen.switchLane(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();RacerScreen.switchLane(1);}" role="button" tabindex="0" aria-label="Lái xe vào làn ở giữa" class="flex-1 h-full relative cursor-pointer active:bg-white/5 transition-colors flex justify-center z-10 focus:outline-none">
-            <div id="lane-item-1" class="absolute top-[2%] left-0 right-0 mx-auto w-[90%] max-w-[210px] bg-white rounded-[1.75rem] shadow-[0_12px_24px_rgba(0,0,0,0.35),0_4px_8px_rgba(0,0,0,0.2)] border-4 border-amber-300 border-b-[6px] border-b-amber-400 flex flex-col items-center justify-between p-2 text-center pointer-events-none overflow-hidden transition-opacity">
+            <div id="lane-item-1" class="racer-card absolute left-0 right-0 mx-auto w-[90%] max-w-[210px] pointer-events-none">
             </div>
           </div>
 
           <!-- LÀN 2 (Phải) -->
           <div onclick="RacerScreen.switchLane(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();RacerScreen.switchLane(2);}" role="button" tabindex="0" aria-label="Lái xe vào làn bên phải" class="flex-1 h-full relative cursor-pointer active:bg-white/5 transition-colors flex justify-center z-10 focus:outline-none">
-            <div id="lane-item-2" class="absolute top-[2%] left-0 right-0 mx-auto w-[90%] max-w-[210px] bg-white rounded-[1.75rem] shadow-[0_12px_24px_rgba(0,0,0,0.35),0_4px_8px_rgba(0,0,0,0.2)] border-4 border-amber-300 border-b-[6px] border-b-amber-400 flex flex-col items-center justify-between p-2 text-center pointer-events-none overflow-hidden transition-opacity">
+            <div id="lane-item-2" class="racer-card absolute left-0 right-0 mx-auto w-[90%] max-w-[210px] pointer-events-none">
             </div>
           </div>
 
           <!-- XE CỦA BÉ ĐẬU Ở ĐÁY ĐƯỜNG ĐUA (Cỡ lớn 78% kèm chùm sáng đèn pha rọi trước) -->
-          <div id="player-car" class="absolute bottom-4 w-1/3 flex flex-col justify-center items-center transition-all duration-200 pointer-events-none z-20" style="left: 33.333%;">
+          <div id="player-car" class="absolute bottom-4 w-1/3 flex flex-col justify-center items-center transition-[left] duration-200 ease-out pointer-events-none z-20" style="left: 33.333%; will-change: left, transform;">
             <!-- Chùm sáng đèn pha rọi phía trước mũi xe -->
             <div class="w-[85%] max-w-[140px] h-32 -mb-6 headlight-cone pointer-events-none filter blur-[1px]"></div>
-            <!-- Xe cỡ lớn w-[78%] (hoặc h-32 md:h-36 cho xe đạp) -->
-            <div id="car-inner" class="${this.selectedCar === 'bicycle' ? 'w-[85%] max-w-[140px] h-32 md:h-36' : 'w-[78%] max-w-[130px] aspect-[100/150]'} flex items-center justify-center transition-transform duration-200">
-              ${this.getCarSVG(this.selectedCar)}
+            <!-- Lớp hiệu ứng va chạm/chiến thắng tách riêng khỏi góc nghiêng bẻ lái -->
+            <div id="car-fx" class="w-full flex justify-center items-center relative">
+              <!-- Xe cỡ lớn w-[78%] (hoặc h-32 md:h-36 cho xe đạp) -->
+              <div id="car-inner" class="${this.selectedCar === 'bicycle' ? 'w-[85%] max-w-[140px] h-32 md:h-36' : 'w-[78%] max-w-[130px] aspect-[100/150]'} flex items-center justify-center transition-transform duration-200">
+                ${this.getCarSVG(this.selectedCar)}
+              </div>
             </div>
             <!-- Vùng nhả khói xả đuôi xe khi bẻ lái -->
             <div id="car-smoke-emitter" class="absolute -bottom-2 w-full flex justify-center pointer-events-none"></div>
@@ -938,8 +1028,106 @@ const RacerScreen = {
         </div>
       </div>
     `;
+    this.cacheDom();
+    this.measureTrackMetrics();
+    if (this.resizeHandler) {
+      window.removeEventListener("resize", this.resizeHandler);
+    }
+    this.resizeHandler = () => {
+      if (this.isRacing) this.measureTrackMetrics();
+    };
+    window.addEventListener("resize", this.resizeHandler, { passive: true });
     this.updateCarPosition();
     this.updateHeartsUI();
+  },
+
+  // Cache tham chiếu DOM một lần để tránh querySelector/getElementById trong vòng lặp 60fps
+  cacheDom() {
+    this.domCache = {
+      track: document.getElementById("racer-track"),
+      laneCards: [
+        document.getElementById("lane-item-0"),
+        document.getElementById("lane-item-1"),
+        document.getElementById("lane-item-2")
+      ],
+      playerCar: document.getElementById("player-car"),
+      carFx: document.getElementById("car-fx"),
+      carInner: document.getElementById("car-inner"),
+      laneHighlight: document.getElementById("lane-active-highlight"),
+      shatterContainer: document.getElementById("shatter-container"),
+      smokeEmitter: document.getElementById("car-smoke-emitter"),
+      promptBanner: document.getElementById("racer-prompt-banner"),
+      keywordDisplay: document.getElementById("racer-keyword-display")
+    };
+  },
+
+  // Đo kích thước thực của đường đua, thẻ và mũi xe (chỉ đo ngoài vòng lặp rAF)
+  measureTrackMetrics() {
+    const cache = this.domCache;
+    if (!cache || !cache.track) return;
+    const trackHeight = cache.track.clientHeight || 420;
+    const trackWidth = cache.track.clientWidth || 600;
+    const firstCard = cache.laneCards && cache.laneCards[0];
+    const measuredCardH = firstCard ? firstCard.offsetHeight : 0;
+    const cardHeight = measuredCardH > 40 ? measuredCardH : Math.min(210, Math.round(trackHeight * 0.34));
+    const carHeight = (cache.carInner && cache.carInner.offsetHeight) ? cache.carInner.offsetHeight : 136;
+
+    const startY = Math.round(trackHeight * 0.02);
+    // Mũi xe nằm cách đáy đường đua: bottom-4 (16px) + chiều cao thân xe (#car-inner)
+    const carNoseY = trackHeight - 16 - carHeight;
+    // Điểm chạm chuẩn khi đáy thẻ vừa tiếp xúc mũi xe (+16px để khít nhịp car-lunge)
+    const hitY = Math.max(startY + 40, Math.round(carNoseY - cardHeight + 16));
+    const exitY = trackHeight + 48;
+
+    this.trackMetrics = {
+      trackWidth,
+      trackHeight,
+      cardHeight,
+      startY,
+      hitY,
+      exitY
+    };
+  },
+
+  // Hủy toàn bộ timer hiệu ứng & dọn sạch hạt vỡ để tránh rò rỉ hoặc xóa nhầm hiệu ứng mới
+  clearEffectTimers() {
+    const keys = ["shatterTimer", "rumbleTimer", "lungeTimer", "flashTimer", "bounceTimer", "steerTimer"];
+    for (const k of keys) {
+      if (this[k]) {
+        clearTimeout(this[k]);
+        this[k] = null;
+      }
+    }
+    const cache = this.domCache;
+    if (cache) {
+      if (cache.shatterContainer) cache.shatterContainer.innerHTML = "";
+      if (cache.track) cache.track.classList.remove("track-rumble");
+      if (cache.playerCar) cache.playerCar.classList.remove("car-lunge");
+      if (cache.carFx) cache.carFx.classList.remove("car-victory-flash", "car-bounce");
+      if (cache.carInner) cache.carInner.style.transform = "";
+    }
+  },
+
+  // Kích hoạt lại class CSS animation mà không ép forced reflow (void offsetWidth)
+  triggerAnimClass(el, className, timerKey, durationMs) {
+    if (!el) return;
+    if (this[timerKey]) {
+      clearTimeout(this[timerKey]);
+      this[timerKey] = null;
+    }
+    const apply = () => {
+      el.classList.add(className);
+      this[timerKey] = setTimeout(() => {
+        el.classList.remove(className);
+        this[timerKey] = null;
+      }, durationMs);
+    };
+    if (el.classList.contains(className)) {
+      el.classList.remove(className);
+      requestAnimationFrame(apply);
+    } else {
+      apply();
+    }
   },
 
   // Tạo HTML danh sách các xe trong Gara
@@ -1011,6 +1199,7 @@ const RacerScreen = {
       cancelAnimationFrame(this.animId);
       this.animId = null;
     }
+    this.clearEffectTimers();
     this.updateGarageCardsUI();
     const modal = document.getElementById("racer-garage-modal");
     if (modal) {
@@ -1031,6 +1220,7 @@ const RacerScreen = {
     if (this.isGarageAtStart) {
       this.exitGame();
     } else {
+      this.measureTrackMetrics();
       this.startContinuousLoop();
     }
   },
@@ -1043,6 +1233,7 @@ const RacerScreen = {
     }
     this.getAudioContext();
     this.updateCarSVG();
+    this.measureTrackMetrics();
     this.startContinuousLoop();
     this.startNextWave();
     // Bắt đầu nạp xen kẽ các câu khen ngợi nhẹ nhàng sau khi đã xuất phát
@@ -1064,7 +1255,7 @@ const RacerScreen = {
 
   // Cập nhật lại SVG hoặc hình ảnh của xe trên đường đua
   updateCarSVG() {
-    const inner = document.getElementById("car-inner");
+    const inner = (this.domCache && this.domCache.carInner) || document.getElementById("car-inner");
     if (inner) {
       inner.innerHTML = this.getCarSVG(this.selectedCar);
       if (this.selectedCar === "bicycle") {
@@ -1072,6 +1263,7 @@ const RacerScreen = {
       } else {
         inner.className = "w-[78%] max-w-[130px] aspect-[100/150] flex items-center justify-center transition-transform duration-200";
       }
+      this.measureTrackMetrics();
     }
   },
 
@@ -1114,7 +1306,15 @@ const RacerScreen = {
 
   // Chọn tốc độ trôi (14s: Siêu chậm, 10s: Chậm rãi, 7s: Vừa phải)
   setSpeed(seconds) {
-    this.speedDuration = Number(seconds) || 14;
+    const prevDuration = this.speedDuration || 14;
+    const nextDuration = Number(seconds) || 14;
+    this.speedDuration = nextDuration;
+    // Giữ nguyên vị trí hiện tại của cụm thẻ khi đổi tốc độ giữa chừng (không nhảy cóc)
+    if (!this.isWaitingForQuestion && this.waveStartTime && prevDuration > 0) {
+      const now = performance.now();
+      const elapsed = Math.max(0, now - this.waveStartTime);
+      this.waveStartTime = now - elapsed * (nextDuration / prevDuration);
+    }
     try {
       localStorage.setItem("dau_racer_speed", this.speedDuration.toString());
     } catch (e) {
@@ -1158,6 +1358,11 @@ const RacerScreen = {
       cancelAnimationFrame(this.animId);
       this.animId = null;
     }
+    if (this.resizeHandler) {
+      window.removeEventListener("resize", this.resizeHandler);
+      this.resizeHandler = null;
+    }
+    this.clearEffectTimers();
     AppState.stopAudio();
     AppState.showScreen("screen-home");
   },
@@ -1178,47 +1383,51 @@ const RacerScreen = {
     this.animId = requestAnimationFrame(loop);
   },
 
-  // Cập nhật vị trí các thẻ: Đợi đọc xong câu hỏi mới trôi xuống với vận tốc ~14s / 10s / 7s
+  // Cập nhật vị trí 3 thẻ thuần GPU (translate3d) để giữ mượt 60fps không reflow trên iPad Safari
   updateWave(currentTime) {
+    const laneCards = this.domCache && this.domCache.laneCards;
+    if (!laneCards) return;
+
+    const { startY, hitY, exitY } = this.trackMetrics;
+
     if (this.isWaitingForQuestion || !this.waveStartTime) {
-      // Khi đang chờ cô giáo đọc xong câu hỏi: Thẻ giữ cố định tại vạch xuất phát (top: 2%)
+      // Khi đang chờ cô giáo đọc xong câu hỏi: Thẻ giữ cố định tại vạch xuất phát (startY)
+      const startTransform = `translate3d(0, ${startY}px, 0)`;
       for (let lane = 0; lane < 3; lane++) {
-        const el = document.getElementById(`lane-item-${lane}`);
+        const el = laneCards[lane];
         if (el && !this.cardsState[lane].hit) {
-          el.style.top = "2%";
+          el.style.transform = startTransform;
         }
       }
       return;
     }
 
-    const elapsed = currentTime - this.waveStartTime;
-    const durationMs = this.speedDuration * 1000;
+    const elapsed = Math.max(0, currentTime - this.waveStartTime);
+    const travelToHit = Math.max(120, hitY - startY);
+    const hitDurationMs = this.speedDuration * 1000 * 0.8;
+    const yPx = startY + (elapsed / hitDurationMs) * travelToHit;
+    const yTransform = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
 
-    // Vị trí trôi từ 2% (vạch xuất phát) xuống mũi xe tại 68% trong đúng durationMs (~14s / 10s / 7s)
-    const topPercentage = 2 + (elapsed / durationMs) * 66;
-
-    // Cập nhật tọa độ độc lập cho từng thẻ
+    // Cập nhật tọa độ độc lập cho từng thẻ bằng GPU compositor
     for (let lane = 0; lane < 3; lane++) {
-      const el = document.getElementById(`lane-item-${lane}`);
+      const el = laneCards[lane];
       if (!el) continue;
 
       if (this.cardsState[lane].hit) {
-        // Chỉ riêng thẻ bị đâm đúng: Dừng đứng lại ngay tại tọa độ va chạm
-        el.style.top = `${this.cardsState[lane].freezeTop}%`;
+        el.style.transform = `translate3d(0, ${this.cardsState[lane].freezeY.toFixed(2)}px, 0)`;
       } else {
-        // Các thẻ còn lại: Vẫn giữ nguyên vận tốc và tiếp tục di chuyển trôi xuống dưới
-        el.style.top = `${topPercentage}%`;
+        el.style.transform = yTransform;
       }
     }
 
-    // XỬ LÝ VA CHẠM KHI CỤM THẺ ĐI NGANG QUA MŨI XE (tại 50% chiều cao đường đua)
-    if (!this.collisionHandled && topPercentage >= 50) {
+    // XỬ LÝ VA CHẠM ĐÚNG THỜI ĐIỂM ĐÁY THẺ CHẠM MŨI XE
+    if (!this.collisionHandled && yPx >= hitY) {
       this.collisionHandled = true;
-      this.handleCollision(topPercentage);
+      this.handleCollision(yPx);
     }
 
-    // KHI CÁC THẺ TRÔI QUA HẲN ĐÁY MÀN HÌNH (>= 115%): NỐI TIẾP CỤM TỪ MỚI MƯỢT MÀ
-    if (topPercentage >= 115) {
+    // KHI CÁC THẺ TRÔI QUA HẲN ĐÁY MÀN HÌNH: NỐI TIẾP CỤM TỪ MỚI MƯỢT MÀ
+    if (yPx >= exitY) {
       if (!this.isSpawningWave) {
         this.startNextWave();
       }
@@ -1251,7 +1460,7 @@ const RacerScreen = {
     this.preloadPromise = waveData.preloadPromise;
 
     // Cập nhật biểu ngữ câu hỏi to rõ phía trên đường đua
-    const keywordEl = document.getElementById("racer-keyword-display");
+    const keywordEl = (this.domCache && this.domCache.keywordDisplay) || document.getElementById("racer-keyword-display");
     if (keywordEl) {
       if (AppState.voiceMode === "bilingual") {
         keywordEl.textContent = this.currentTemplate.display(this.currentWord.en);
@@ -1262,21 +1471,25 @@ const RacerScreen = {
 
     // Khởi tạo trạng thái chuyển động độc lập cho 3 thẻ
     this.cardsState = [
-      { hit: false, freezeTop: 0 },
-      { hit: false, freezeTop: 0 },
-      { hit: false, freezeTop: 0 }
+      { hit: false, freezeY: 0 },
+      { hit: false, freezeY: 0 },
+      { hit: false, freezeY: 0 }
     ];
     this.collisionHandled = false;
 
-    // Cập nhật nội dung & đặt 3 thẻ lớn 90% DỪNG TẠI VẠCH XUẤT PHÁT (top: 2%)
+    const laneCards = (this.domCache && this.domCache.laneCards) || [
+      document.getElementById("lane-item-0"),
+      document.getElementById("lane-item-1"),
+      document.getElementById("lane-item-2")
+    ];
+
+    // Cập nhật nội dung & đặt 3 thẻ dừng tại vạch xuất phát (startY)
     for (let lane = 0; lane < 3; lane++) {
-      const itemEl = document.getElementById(`lane-item-${lane}`);
+      const itemEl = laneCards[lane];
       if (itemEl) {
         const item = this.options[lane];
-        itemEl.style.top = "2%";
         itemEl.style.opacity = "1";
-        itemEl.classList.remove("shake-wrong", "border-rose-500");
-        itemEl.classList.add("border-amber-300");
+        itemEl.style.transform = `translate3d(0, ${this.trackMetrics.startY}px, 0)`;
 
         const visualHtml = item.word.image_url ? `
           <div class="w-full aspect-square rounded-2xl overflow-hidden relative flex items-center justify-center bg-gradient-to-b from-slate-50 to-amber-50/40 p-1.5 shadow-inner border border-amber-100/80">
@@ -1292,15 +1505,20 @@ const RacerScreen = {
         `;
 
         itemEl.innerHTML = `
-          ${visualHtml}
-          <div class="w-full mt-1 px-1 py-0.5 rounded-xl bg-gradient-to-r from-amber-100 via-amber-200 to-amber-100 border border-amber-300/80 shadow-sm">
-            <span class="text-xs md:text-sm font-black text-slate-900 capitalize leading-tight py-0.5 block truncate tracking-wide">${item.word.en}</span>
+          <div class="racer-card-body w-full bg-white rounded-[1.75rem] shadow-[0_10px_20px_rgba(0,0,0,0.3)] border-4 border-amber-300 border-b-[6px] border-b-amber-400 flex flex-col items-center justify-between p-2 text-center overflow-hidden">
+            ${visualHtml}
+            <div class="w-full mt-1 px-1 py-0.5 rounded-xl bg-gradient-to-r from-amber-100 via-amber-200 to-amber-100 border border-amber-300/80 shadow-sm">
+              <span class="text-xs md:text-sm font-black text-slate-900 capitalize leading-tight py-0.5 block truncate tracking-wide">${item.word.en}</span>
+            </div>
           </div>
         `;
       }
     }
 
-    const banner = document.getElementById("racer-prompt-banner");
+    // Đo lại kích thước thực của thẻ & đường đua một lần trước khi thả lượt mới
+    this.measureTrackMetrics();
+
+    const banner = (this.domCache && this.domCache.promptBanner) || document.getElementById("racer-prompt-banner");
     if (banner) {
       banner.textContent = `Đậu lắng nghe câu hỏi rồi lái xe nhé! 👂🚗`;
     }
@@ -1395,102 +1613,130 @@ const RacerScreen = {
     }
   },
 
-  // Kích hoạt HIỆU ỨNG VỠ TUNG (Shatter / Explosion Particles)
-  triggerShatterExplosion(laneIndex, imageUrl, emojiVisual, impactTop) {
-    const track = document.getElementById("racer-track");
-    const shatterContainer = document.getElementById("shatter-container");
+  // Kích hoạt HIỆU ỨNG VỠ TUNG 60fps (DocumentFragment + CSS Keyframes thuần GPU, không reflow)
+  triggerShatterExplosion(laneIndex, imageUrl, emojiVisual, impactY, wordText = "") {
+    const cache = this.domCache;
+    const track = (cache && cache.track) || document.getElementById("racer-track");
+    const shatterContainer = (cache && cache.shatterContainer) || document.getElementById("shatter-container");
     if (!track || !shatterContainer) return;
 
-    // Rung nhẹ đường đua tạo cảm giác va chạm hoành tráng
-    track.classList.remove("track-rumble");
-    void track.offsetWidth; // Force reflow
-    track.classList.add("track-rumble");
-    setTimeout(() => track.classList.remove("track-rumble"), 400);
+    // Rung nhẹ đường đua không ép forced reflow
+    this.triggerAnimClass(track, "track-rumble", "rumbleTimer", 340);
 
-    // Điểm nổ ở trung tâm làn xe va chạm
+    // Hủy timer dọn DOM cũ trước khi tạo đợt hạt mới
+    if (this.shatterTimer) {
+      clearTimeout(this.shatterTimer);
+      this.shatterTimer = null;
+    }
+
+    const { cardHeight, trackHeight } = this.trackMetrics;
     const lanePercent = (laneIndex * 33.333) + 16.666;
-    const topPercent = impactTop || 68;
+    const baseY = typeof impactY === "number" ? impactY : Math.round(trackHeight * 0.5);
+    const centerY = Math.round(baseY + cardHeight * 0.45);
+    const wordY = Math.round(baseY + cardHeight * 0.86);
 
-    shatterContainer.innerHTML = "";
+    const frag = document.createDocumentFragment();
 
-    // 1. Vòng sóng xung kích chớp sáng (Shockwave ring)
+    // 1. Hào quang vàng chiến thắng (thay thế filter: drop-shadow nặng GPU)
+    const halo = document.createElement("div");
+    halo.className = "car-victory-halo absolute rounded-full pointer-events-none";
+    halo.style.cssText = `left:${lanePercent}%;top:${centerY}px;width:120px;height:120px;background:radial-gradient(circle, rgba(250,204,21,0.55) 0%, rgba(245,158,11,0.22) 55%, transparent 75%);`;
+    frag.appendChild(halo);
+
+    // 2. Vòng sóng xung kích (chỉ animate transform + opacity, không animate border-width)
     const shockwave = document.createElement("div");
-    shockwave.className = "absolute rounded-full border-4 border-amber-300 pointer-events-none";
-    shockwave.style.left = `calc(${lanePercent}% - 50px)`;
-    shockwave.style.top = `calc(${topPercent}% - 50px)`;
-    shockwave.style.width = "100px";
-    shockwave.style.height = "100px";
-    shockwave.style.animation = "shockwave 0.7s ease-out forwards";
-    shatterContainer.appendChild(shockwave);
+    shockwave.className = "shatter-shockwave absolute rounded-full pointer-events-none";
+    shockwave.style.cssText = `left:${lanePercent}%;top:${centerY}px;width:92px;height:92px;`;
+    frag.appendChild(shockwave);
 
-    // 2. Mảnh vỡ hình ảnh / con vật (12 mảnh bay tỏa tròn)
-    const shardCount = 12;
+    // 3. Mảnh vỡ hình ảnh / biểu tượng (10 mảnh gọn nhẹ, không box-shadow nặng)
+    const shardCount = 10;
     for (let i = 0; i < shardCount; i++) {
       const shard = document.createElement("div");
-      shard.className = "absolute rounded-lg overflow-hidden pointer-events-none shadow-md";
-      
-      const size = 20 + Math.random() * 16;
-      shard.style.width = `${size}px`;
-      shard.style.height = `${size}px`;
-      shard.style.left = `calc(${lanePercent}% - ${size / 2}px)`;
-      shard.style.top = `calc(${topPercent}% - ${size / 2}px)`;
+      shard.className = "shatter-shard absolute rounded-lg overflow-hidden pointer-events-none flex items-center justify-center";
+
+      const size = Math.round(18 + Math.random() * 14);
+      const angle = (i / shardCount) * 2 * Math.PI + (Math.random() - 0.5) * 0.35;
+      const distance = 75 + Math.random() * 105;
+      const dx = Math.round(Math.cos(angle) * distance);
+      const dy = Math.round(Math.sin(angle) * distance - 36);
+      const rot = Math.round((Math.random() - 0.5) * 520);
+      const sc = (0.3 + Math.random() * 0.35).toFixed(2);
+      const dur = Math.round(580 + Math.random() * 140);
+
+      shard.style.cssText = `left:${lanePercent}%;top:${centerY}px;width:${size}px;height:${size}px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;--sc:${sc};--dur:${dur}ms;`;
 
       if (imageUrl) {
         shard.style.backgroundImage = `url(${imageUrl})`;
-        shard.style.backgroundSize = "80px 80px";
-        shard.style.backgroundPosition = `${(i % 3) * 50}% ${(Math.floor(i / 3)) * 50}%`;
-        shard.style.border = "1.5px solid white";
+        shard.style.backgroundSize = "76px 76px";
+        shard.style.backgroundPosition = `${(i % 3) * 50}% ${(Math.floor(i / 3) % 3) * 50}%`;
+        shard.style.border = "1.5px solid rgba(255,255,255,0.9)";
       } else {
-        shard.innerHTML = `<span style="font-size: 18px;">${emojiVisual || '✨'}</span>`;
+        shard.style.background = "rgba(254, 243, 199, 0.92)";
+        shard.style.border = "1.5px solid #fbbf24";
+        shard.textContent = emojiVisual || "✨";
+        shard.style.fontSize = "16px";
       }
 
-      const angle = (i / shardCount) * 2 * Math.PI + (Math.random() - 0.5) * 0.4;
-      const distance = 90 + Math.random() * 130;
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance - 40; // Bay vồng lên trên
-      const rot = (Math.random() - 0.5) * 720;
-
-      shard.style.transition = "transform 0.85s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.85s ease-out";
-      shatterContainer.appendChild(shard);
-
-      requestAnimationFrame(() => {
-        shard.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${0.3 + Math.random() * 0.4})`;
-        shard.style.opacity = "0";
-      });
+      frag.appendChild(shard);
     }
 
-    // 3. Hệ thống hạt ngôi sao & tia sáng lấp lánh (10 hạt)
-    const starIcons = ["⭐", "✨", "🌟", "💫", "🎉", "💛", "🔥"];
-    for (let j = 0; j < 10; j++) {
+    // 4. Hiệu ứng vỡ chữ tiếng Anh: Tách từng chữ cái bung tỏa mượt mà ngay tại nhãn chữ
+    const cleanWord = String(wordText || "").trim();
+    if (cleanWord) {
+      const letters = Array.from(cleanWord).filter(ch => ch !== " ").slice(0, 12);
+      const total = letters.length;
+      const spreadX = Math.min(110, Math.max(40, total * 14));
+      for (let k = 0; k < total; k++) {
+        const tile = document.createElement("div");
+        tile.className = "shatter-letter absolute pointer-events-none select-none px-1.5 py-0.5 rounded-lg bg-amber-300 text-slate-900 font-black text-sm md:text-base border border-white";
+        tile.textContent = k === 0 ? letters[k].toUpperCase() : letters[k];
+
+        const ratio = total > 1 ? (k / (total - 1)) - 0.5 : 0; // -0.5 .. +0.5
+        const startOffsetX = Math.round(ratio * spreadX);
+        const dx = Math.round(ratio * 150 + (Math.random() - 0.5) * 32);
+        const dy = Math.round(-65 - Math.random() * 65);
+        const rot = Math.round(ratio * 160 + (Math.random() - 0.5) * 70);
+        const dur = Math.round(660 + Math.random() * 120);
+
+        tile.style.cssText = `left:calc(${lanePercent}% + ${startOffsetX}px);top:${wordY}px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;--dur:${dur}ms;`;
+        frag.appendChild(tile);
+      }
+    }
+
+    // 5. Hệ thống hạt ngôi sao & tia sáng lấp lánh (8 hạt mượt mà, không giật ngược)
+    const starIcons = ["⭐", "✨", "🌟", "💫", "💛"];
+    for (let j = 0; j < 8; j++) {
       const star = document.createElement("div");
-      star.className = "absolute pointer-events-none text-2xl select-none";
-      star.textContent = starIcons[Math.floor(Math.random() * starIcons.length)];
-      star.style.left = `calc(${lanePercent}% - 12px)`;
-      star.style.top = `calc(${topPercent}% - 12px)`;
+      star.className = "shatter-star absolute pointer-events-none text-xl md:text-2xl select-none";
+      star.textContent = starIcons[j % starIcons.length];
 
-      const angle = Math.random() * 2 * Math.PI;
-      const distance = 60 + Math.random() * 110;
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance - 30;
+      const angle = (j / 8) * 2 * Math.PI + (Math.random() - 0.5) * 0.4;
+      const distance = 58 + Math.random() * 88;
+      const dx = Math.round(Math.cos(angle) * distance);
+      const dy = Math.round(Math.sin(angle) * distance - 28);
+      const dur = Math.round(600 + Math.random() * 140);
 
-      star.style.transition = "transform 0.8s cubic-bezier(0.15, 0.85, 0.35, 1.2), opacity 0.8s ease-out";
-      shatterContainer.appendChild(star);
-
-      requestAnimationFrame(() => {
-        star.style.transform = `translate(${dx}px, ${dy}px) scale(${1.2 + Math.random() * 0.6})`;
-        star.style.opacity = "0";
-      });
+      star.style.cssText = `left:${lanePercent}%;top:${centerY}px;--dx:${dx}px;--dy:${dy}px;--dur:${dur}ms;`;
+      frag.appendChild(star);
     }
 
-    // Dọn dẹp sau 900ms
-    setTimeout(() => {
+    // Chèn 1 lần duy nhất vào DOM (1 paint duy nhất)
+    shatterContainer.innerHTML = "";
+    shatterContainer.appendChild(frag);
+
+    // Dọn dẹp an toàn sau khi toàn bộ keyframes kết thúc
+    this.shatterTimer = setTimeout(() => {
       shatterContainer.innerHTML = "";
-    }, 900);
+      this.shatterTimer = null;
+    }, 820);
   },
 
   // Xử lý va chạm: Độc lập từng thẻ, KHÔNG DỪNG VÒNG LẶP ĐƯỜNG ĐUA
-  async handleCollision(currentTop) {
+  async handleCollision(currentY) {
     const hitItem = this.options[this.playerLane];
+    const cache = this.domCache;
+    const laneCards = cache && cache.laneCards;
 
     if (hitItem && hitItem.isTarget) {
       // 1. ĐÂM TRÚNG HÌNH ĐÚNG!
@@ -1501,41 +1747,29 @@ const RacerScreen = {
       // Âm thanh chiến thắng Ting-ting tức thì 0ms
       this.playVictoryChime();
 
-      // Hiệu ứng xe lao vút tới phía trước (car-lunge) + chớp sáng rực rỡ khung xe
-      const playerCar = document.getElementById("player-car");
-      if (playerCar) {
-        playerCar.classList.remove("car-lunge");
-        void playerCar.offsetWidth;
-        playerCar.classList.add("car-lunge");
-        setTimeout(() => {
-          if (playerCar) playerCar.classList.remove("car-lunge");
-        }, 420);
-      }
-      const carInner = document.getElementById("car-inner");
-      if (carInner) {
-        carInner.classList.remove("car-victory-flash");
-        void carInner.offsetWidth;
-        carInner.classList.add("car-victory-flash");
-        setTimeout(() => {
-          if (carInner) carInner.classList.remove("car-victory-flash");
-        }, 600);
-      }
+      // Hiệu ứng xe lao vút tới phía trước (car-lunge) + nảy chiến thắng trên #car-fx (không ép reflow)
+      const playerCar = (cache && cache.playerCar) || document.getElementById("player-car");
+      this.triggerAnimClass(playerCar, "car-lunge", "lungeTimer", 380);
 
-      // CHỈ RIÊNG THẺ BỊ ĐÂM: Đặt hit = true và dừng đứng lại ngay tại tọa độ va chạm
+      const carFx = (cache && cache.carFx) || document.getElementById("car-fx");
+      this.triggerAnimClass(carFx, "car-victory-flash", "flashTimer", 500);
+
+      // CHỈ RIÊNG THẺ BỊ ĐÂM: Dừng tại tọa độ va chạm và ẩn tức thì 0ms (không bóng ma)
       this.cardsState[this.playerLane].hit = true;
-      this.cardsState[this.playerLane].freezeTop = currentTop;
+      this.cardsState[this.playerLane].freezeY = currentY;
 
-      const targetCard = document.getElementById(`lane-item-${this.playerLane}`);
+      const targetCard = (laneCards && laneCards[this.playerLane]) || document.getElementById(`lane-item-${this.playerLane}`);
       if (targetCard) {
-        targetCard.style.opacity = "0"; // Ẩn thẻ ban đầu để mảnh vỡ bung ra tại chỗ
+        targetCard.style.opacity = "0";
       }
 
-      // Kích hoạt HIỆU ỨNG VỠ TUNG tại tọa độ va chạm
+      // Kích hoạt HIỆU ỨNG VỠ TUNG (kèm chữ tiếng Anh vỡ) tại đúng tâm thẻ va chạm
       this.triggerShatterExplosion(
         this.playerLane,
         hitItem.word.image_url,
         hitItem.word.visual,
-        currentTop
+        currentY,
+        hitItem.word.en
       );
 
       // (2 THẺ CÒN LẠI VẪN TIẾP TỤC TRÔI XUỐNG DƯỚI TỰ NHIÊN NHỜ VÒNG LẶP KHÔNG DỪNG)
@@ -1553,7 +1787,7 @@ const RacerScreen = {
         : enPraises[Math.floor(Math.random() * enPraises.length)];
       const praiseLang = isVi ? "vi" : "en";
 
-      const banner = document.getElementById("racer-prompt-banner");
+      const banner = (cache && cache.promptBanner) || document.getElementById("racer-prompt-banner");
       if (banner) {
         banner.innerHTML = `<span class="text-amber-300 font-black text-lg animate-bounce">🌟 ${praise} +2 ⭐</span>`;
       }
@@ -1576,20 +1810,18 @@ const RacerScreen = {
       // Không dừng đường đua, không phạt thua; thẻ sai rung đỏ rồi vẫn tiếp tục trôi qua
       this.playBoingSound();
 
-      const carInner = document.getElementById("car-inner");
-      if (carInner) {
-        carInner.classList.add("car-bounce");
-        setTimeout(() => carInner.classList.remove("car-bounce"), 500);
+      const carFx = (cache && cache.carFx) || document.getElementById("car-fx");
+      this.triggerAnimClass(carFx, "car-bounce", "bounceTimer", 460);
+
+      // Thẻ sai rung nhẹ viền đỏ trên lớp con (.racer-card-body) để không xung đột translate3d
+      const wrongCard = (laneCards && laneCards[this.playerLane]) || document.getElementById(`lane-item-${this.playerLane}`);
+      const wrongBody = wrongCard && wrongCard.querySelector(".racer-card-body");
+      if (wrongBody) {
+        wrongBody.classList.remove("border-amber-300");
+        wrongBody.classList.add("shake-wrong");
       }
 
-      // Thẻ sai rung nhẹ viền đỏ
-      const wrongCard = document.getElementById(`lane-item-${this.playerLane}`);
-      if (wrongCard) {
-        wrongCard.classList.remove("border-amber-300");
-        wrongCard.classList.add("shake-wrong");
-      }
-
-      const banner = document.getElementById("racer-prompt-banner");
+      const banner = (cache && cache.promptBanner) || document.getElementById("racer-prompt-banner");
       if (banner) {
         banner.innerHTML = `<span class="text-rose-300 font-black text-sm sm:text-base">⚠️ Chưa đúng rồi Đậu ơi, Đậu lái xe thử lại cùng cô nhé! 👉 "${this.currentWord.en}"</span>`;
       }
@@ -1615,24 +1847,25 @@ const RacerScreen = {
 
   // Kích hoạt vệt khói xả nhỏ phía sau đuôi xe khi bẻ lái
   triggerSteeringSmoke() {
-    const emitter = document.getElementById("car-smoke-emitter");
+    const emitter = (this.domCache && this.domCache.smokeEmitter) || document.getElementById("car-smoke-emitter");
     if (!emitter) return;
+    const frag = document.createDocumentFragment();
+    const puffs = [];
     for (let i = 0; i < 3; i++) {
       const puff = document.createElement("div");
-      puff.className = "absolute rounded-full bg-white/70 pointer-events-none filter blur-[0.5px]";
-      const size = 10 + Math.random() * 8;
-      puff.style.width = `${size}px`;
-      puff.style.height = `${size}px`;
-      puff.style.left = `calc(50% + ${(Math.random() - 0.5) * 36}px)`;
-      puff.style.bottom = "-2px";
-      puff.style.transition = "transform 0.35s ease-out, opacity 0.35s ease-out";
-      emitter.appendChild(puff);
-      requestAnimationFrame(() => {
-        puff.style.transform = `translate(${(Math.random() - 0.5) * 20}px, ${14 + Math.random() * 12}px) scale(1.6)`;
-        puff.style.opacity = "0";
-      });
-      setTimeout(() => puff.remove(), 400);
+      puff.className = "shatter-star absolute rounded-full bg-white/70 pointer-events-none";
+      const size = Math.round(10 + Math.random() * 7);
+      const startX = Math.round((Math.random() - 0.5) * 32);
+      const dx = Math.round((Math.random() - 0.5) * 20);
+      const dy = Math.round(14 + Math.random() * 12);
+      puff.style.cssText = `width:${size}px;height:${size}px;left:calc(50% + ${startX}px);bottom:-2px;--dx:${dx}px;--dy:${dy}px;--dur:340ms;`;
+      frag.appendChild(puff);
+      puffs.push(puff);
     }
+    emitter.appendChild(frag);
+    setTimeout(() => {
+      for (const p of puffs) p.remove();
+    }, 380);
   },
 
   // Chuyển làn xe với cảm giác lái nghiêng thân xe
@@ -1658,9 +1891,10 @@ const RacerScreen = {
   },
 
   updateCarPosition(direction = 0) {
-    const car = document.getElementById("player-car");
-    const carInner = document.getElementById("car-inner");
-    const laneHighlight = document.getElementById("lane-active-highlight");
+    const cache = this.domCache;
+    const car = (cache && cache.playerCar) || document.getElementById("player-car");
+    const carInner = (cache && cache.carInner) || document.getElementById("car-inner");
+    const laneHighlight = (cache && cache.laneHighlight) || document.getElementById("lane-active-highlight");
     if (car) {
       car.style.left = `${this.playerLane * 33.333}%`;
     }
@@ -1671,11 +1905,13 @@ const RacerScreen = {
       const angle = direction > 0 ? 10 : -10;
       carInner.style.transform = `rotate(${angle}deg) scale(1.03)`;
       this.triggerSteeringSmoke();
-      setTimeout(() => {
-        if (carInner && !carInner.classList.contains("car-bounce")) {
+      if (this.steerTimer) clearTimeout(this.steerTimer);
+      this.steerTimer = setTimeout(() => {
+        if (carInner) {
           carInner.style.transform = "rotate(0deg) scale(1)";
         }
-      }, 260);
+        this.steerTimer = null;
+      }, 240);
     }
   }
 };
