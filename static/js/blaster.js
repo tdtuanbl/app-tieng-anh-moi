@@ -23,22 +23,87 @@ const BlasterScreen = {
 
   // Space Entities
   starsBg: [],
-  _nebulaGrad: null,
+  planets: [],
+  _nebulaCanvas: null,
   _nebulaW: 0,
   _nebulaH: 0,
+  _sprites: null,
+  screenShake: 0,
   warpTimer: 0,
   ship: { x: 135, y: 230, baseY: 230, bobPhase: 0, recoil: 0, flash: 0 },
   asteroid: {
     x: 780,
     y: 220,
     targetX: 660,
+    minSafeX: 340,
+    baseRadius: 66,
     radius: 66,
     rot: 0,
     rotSpeed: 0.35,
     scale: 1,
     hitShake: 0,
     visible: true,
+    enteredTarget: false,
+    type: "crystal",
     vertices: []
+  },
+  ASTEROID_TYPES: {
+    crystal: {
+      id: "crystal",
+      label: "Pha Lê Tím",
+      scale: 1,
+      fill: "#7E22CE",
+      stroke: "#F0ABFC",
+      highlight: "rgba(233, 213, 255, 0.24)",
+      radar: "rgba(236, 72, 153, 0.85)",
+      tick: "#22D3EE",
+      badgeBorder: "#FDE047",
+      shockA: "#38BDF8",
+      shockB: "#FACC15",
+      shards: ["#C084FC", "#A855F7", "#E879F9", "#38BDF8", "#F472B6"]
+    },
+    ice: {
+      id: "ice",
+      label: "Băng Xanh",
+      scale: 1,
+      fill: "#0284C7",
+      stroke: "#BAE6FD",
+      highlight: "rgba(224, 242, 254, 0.34)",
+      radar: "rgba(56, 189, 248, 0.9)",
+      tick: "#E0F2FE",
+      badgeBorder: "#7DD3FC",
+      shockA: "#7DD3FC",
+      shockB: "#E0F2FE",
+      shards: ["#E0F2FE", "#7DD3FC", "#38BDF8", "#0EA5E9", "#FFFFFF"]
+    },
+    gold: {
+      id: "gold",
+      label: "Vàng Ròng",
+      scale: 1.04,
+      fill: "#D97706",
+      stroke: "#FEF08A",
+      highlight: "rgba(254, 240, 138, 0.34)",
+      radar: "rgba(250, 204, 21, 0.92)",
+      tick: "#FEF08A",
+      badgeBorder: "#FACC15",
+      shockA: "#FACC15",
+      shockB: "#FEF08A",
+      shards: ["#FEF08A", "#FACC15", "#F59E0B", "#FDE047", "#FFFFFF"]
+    },
+    boss: {
+      id: "boss",
+      label: "Thiên Thạch Vua",
+      scale: 1.22,
+      fill: "#9D174D",
+      stroke: "#FDE047",
+      highlight: "rgba(253, 224, 71, 0.26)",
+      radar: "rgba(250, 204, 21, 0.95)",
+      tick: "#F472B6",
+      badgeBorder: "#FACC15",
+      shockA: "#F472B6",
+      shockB: "#FACC15",
+      shards: ["#FACC15", "#F472B6", "#FB7185", "#FDE047", "#38BDF8"]
+    }
   },
   projectiles: [],
   flashes: [],
@@ -47,6 +112,7 @@ const BlasterScreen = {
   shards: [],
   sparks: [],
   flyingStars: [],
+  floatingTexts: [],
   confetti: [],
   imageCache: new Map(),
 
@@ -151,6 +217,7 @@ const BlasterScreen = {
       this.isDestroyed = false;
       this.isVictory = false;
       this.warpTimer = 0;
+      this.screenShake = 0;
 
       this.getAudioContext();
       this.renderShell();
@@ -187,50 +254,54 @@ const BlasterScreen = {
     const container = document.getElementById("screen-blaster");
     if (!container) return;
 
+    // Khớp khít chiều cao khung nhìn iPad ngang (1024x768) & điện thoại dọc (390x844), hết cuộn dọc thừa
+    container.classList.remove("min-h-[calc(100vh-5.5rem)]", "overflow-y-auto");
+    container.classList.add("h-[calc(100dvh-8.25rem)]", "sm:h-[calc(100dvh-8rem)]", "overflow-hidden");
+
     const topicIcon = (this.topic && this.topic.icon) || "🚀";
     const topicTitle = (this.topic && this.topic.title) || "Vũ trụ Từ vựng";
 
     container.innerHTML = `
-      <div class="w-full flex-1 flex flex-col justify-between rounded-[2rem] bg-gradient-to-b from-[#0B1026] via-[#131C42] to-[#1B234A] border-4 border-indigo-400/30 shadow-2xl overflow-hidden relative select-none">
+      <div class="w-full h-full flex-1 flex flex-col justify-between rounded-[1.5rem] sm:rounded-[2rem] bg-gradient-to-b from-[#0B1026] via-[#131C42] to-[#1B234A] border-2 sm:border-4 border-indigo-400/30 shadow-2xl overflow-hidden relative select-none">
         
         <!-- 1. THANH TRÊN: VỀ NHÀ, CHỦ ĐỀ & 5 VIÊN PHA LÊ TIẾN ĐỘ -->
-        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-slate-950/85 border-b border-indigo-400/20 shrink-0">
-          <div class="flex items-center gap-2 sm:gap-3">
-            <button onclick="BlasterScreen.goHome()" aria-label="Về trang chủ" class="px-3 sm:px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-xs sm:text-sm border border-white/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-1.5 sm:py-2 bg-slate-950/85 border-b border-indigo-400/20 shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-3">
+            <button onclick="BlasterScreen.goHome()" aria-label="Về trang chủ" class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-xs sm:text-sm border border-white/20 flex items-center gap-1 sm:gap-1.5 active:scale-95 transition-all cursor-pointer">
               <span>🏠</span>
               <span>Về nhà</span>
             </button>
 
-            <div class="px-3 py-1.5 rounded-2xl bg-indigo-500/30 border border-indigo-300/30 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-inner">
+            <div class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl bg-indigo-500/30 border border-indigo-300/30 text-white font-black text-xs sm:text-sm flex items-center gap-1 sm:gap-1.5 shadow-inner">
               <span aria-hidden="true">${topicIcon}</span>
-              <span class="truncate max-w-[140px] sm:max-w-[240px]">${topicTitle}</span>
+              <span class="truncate max-w-[110px] sm:max-w-[240px]">${topicTitle}</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3">
-            <div id="blaster-combo-pill" class="hidden px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 text-slate-950 font-black text-xs shadow-md animate-pulse">
+          <div class="flex items-center gap-1.5 sm:gap-3">
+            <div id="blaster-combo-pill" class="hidden px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 text-slate-950 font-black text-[11px] sm:text-xs shadow-md animate-pulse">
               🌈 SIÊU PHÁO x<span id="blaster-combo-val">3</span>
             </div>
 
-            <div id="blaster-gems" class="flex items-center gap-1 sm:gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-full border border-cyan-400/30 shadow-inner" aria-label="Tiến độ 5 viên pha lê">
+            <div id="blaster-gems" class="flex items-center gap-0.5 sm:gap-1.5 bg-slate-900/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-cyan-400/30 shadow-inner" aria-label="Tiến độ 5 viên pha lê">
               ${Array.from({ length: Math.max(1, this.totalTargets) }).map((_, i) => `
-                <span id="blaster-gem-${i}" class="text-base sm:text-xl transition-all duration-300 opacity-35 grayscale">💎</span>
+                <span id="blaster-gem-${i}" class="text-sm sm:text-xl transition-all duration-300 opacity-35 grayscale">💎</span>
               `).join("")}
             </div>
           </div>
         </div>
 
         <!-- 2. SÀN BAY TRUNG TÂM: BẦU TRỜI SAO, PHI THUYỀN & THIÊN THẠCH PHA LÊ -->
-        <div id="blaster-stage-wrap" class="relative flex-1 w-full min-h-[260px] overflow-hidden">
+        <div id="blaster-stage-wrap" class="relative flex-1 w-full min-h-[200px] sm:min-h-[260px] overflow-hidden">
           <canvas id="blaster-canvas" class="absolute inset-0 w-full h-full block"></canvas>
 
-          <!-- Nhãn HUD trạng thái nhẹ trên sàn bay -->
-          <div id="blaster-feedback-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-slate-900/90 border border-cyan-400/40 text-cyan-100 font-black text-xs sm:text-sm shadow-lg whitespace-nowrap transition-all">
+          <!-- Nhãn HUD trạng thái gọn tối đa 2 dòng, không cắt chữ 2 đầu trên 390px -->
+          <div id="blaster-feedback-banner" class="pointer-events-none absolute top-2 sm:top-3 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-1rem)] max-w-xl px-3 sm:px-4 py-1 sm:py-1.5 rounded-2xl sm:rounded-full bg-slate-900/90 border border-cyan-400/40 text-cyan-100 font-black text-[11px] sm:text-sm leading-snug text-center line-clamp-2 shadow-lg transition-all">
             🚀 Khóa mục tiêu! Bé đọc to từ tiếng Anh để bắn nhé!
           </div>
 
-          <!-- Thẻ từ tiếng Anh khóa ngay dưới Thiên Thạch bên phải -->
-          <div id="blaster-word-hud" class="pointer-events-none absolute bottom-3 right-4 sm:right-10 md:right-16 z-10 flex flex-col items-center transition-all duration-300">
+          <!-- Thẻ từ tiếng Anh ẩn dự phòng (nhãn chính vẽ trực tiếp dưới Thiên Thạch trên canvas) -->
+          <div id="blaster-word-hud" class="hidden pointer-events-none absolute bottom-3 right-4 sm:right-10 md:right-16 z-10 flex flex-col items-center transition-all duration-300" aria-hidden="true">
             <div class="px-4 sm:px-6 py-2 rounded-2xl bg-slate-950/90 border-2 border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.45)] text-center">
               <div id="blaster-word-en" class="text-xl sm:text-3xl font-black text-white tracking-wide capitalize leading-tight">...</div>
               <div id="blaster-word-vi" class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">...</div>
@@ -238,19 +309,19 @@ const BlasterScreen = {
           </div>
         </div>
 
-        <!-- 3. BẢNG ĐIỀU KHIỂN ĐÁY MÀN HÌNH -->
-        <div class="relative z-20 px-3 sm:px-6 py-3 bg-slate-950/90 border-t border-indigo-400/20 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-4 shrink-0">
-          <button id="btn-blaster-listen" onclick="BlasterScreen.playSample()" aria-label="Nghe mẫu từ vựng" class="px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-black text-sm sm:text-base shadow-lg shadow-sky-500/30 border-2 border-sky-200/60 flex items-center gap-2 transition-all cursor-pointer">
-            <span class="text-lg sm:text-xl" aria-hidden="true">🔊</span>
+        <!-- 3. BẢNG ĐIỀU KHIỂN ĐÁY MÀN HÌNH (GỌN 2 HÀNG TRÊN MOBILE 390px, 1 HÀNG TRÊN iPAD) -->
+        <div class="relative z-20 px-2.5 sm:px-5 py-2 sm:py-2.5 bg-slate-950/90 border-t border-indigo-400/20 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-3.5 shrink-0">
+          <button id="btn-blaster-listen" onclick="BlasterScreen.playSample()" aria-label="Nghe mẫu từ vựng" class="order-2 sm:order-1 flex-1 sm:flex-initial justify-center px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-white font-black text-xs sm:text-base shadow-lg shadow-sky-500/30 border-2 border-sky-200/60 flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer whitespace-nowrap">
+            <span class="text-base sm:text-xl" aria-hidden="true">🔊</span>
             <span>Nghe mẫu</span>
           </button>
 
-          <button id="btn-blaster-fire" onclick="BlasterScreen.triggerSpeechFire()" aria-label="Đọc từ để bắn laser" class="flex-1 sm:flex-initial sm:min-w-[280px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_25px_rgba(250,204,21,0.5)] border-2 border-white flex items-center justify-center gap-2.5 transition-all cursor-pointer">
-            <span class="text-xl sm:text-2xl" aria-hidden="true">🎙️</span>
+          <button id="btn-blaster-fire" onclick="BlasterScreen.triggerSpeechFire()" aria-label="Đọc từ để bắn laser" class="order-1 sm:order-2 w-full sm:w-auto sm:min-w-[260px] px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-black text-sm sm:text-lg shadow-[0_0_22px_rgba(250,204,21,0.5)] border-2 border-white flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap">
+            <span class="text-lg sm:text-2xl" aria-hidden="true">🎙️</span>
             <span>Đọc từ để bắn laser!</span>
           </button>
 
-          <button id="btn-blaster-assist" onclick="BlasterScreen.triggerAssistFire()" disabled aria-label="Bắn trợ giúp cho bé" class="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-slate-700/60 text-slate-300 font-bold text-xs sm:text-sm border border-slate-500/40 flex items-center gap-1.5 transition-all opacity-50 cursor-not-allowed">
+          <button id="btn-blaster-assist" onclick="BlasterScreen.triggerAssistFire()" disabled aria-label="Bắn trợ giúp cho bé" class="order-3 flex-1 sm:flex-initial justify-center px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-slate-700/60 text-slate-300 font-bold text-[11px] sm:text-sm border border-slate-500/40 flex items-center gap-1 transition-all opacity-50 cursor-not-allowed whitespace-nowrap">
             <span>🔒 Bắn trợ giúp (0/3 lần thử)</span>
           </button>
         </div>
@@ -288,6 +359,8 @@ const BlasterScreen = {
     if (!this.canvas || !wrap) return;
     this.ctx = this.canvas.getContext("2d");
 
+    this.buildEffectSprites();
+
     const resize = () => {
       if (!this.canvas || !wrap) return;
       const rect = wrap.getBoundingClientRect();
@@ -297,19 +370,21 @@ const BlasterScreen = {
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      this._nebulaGrad = null;
+      this._nebulaCanvas = null;
 
       this.ship.x = Math.max(92, Math.min(165, this.width * 0.16));
-      this.ship.baseY = this.height * 0.5;
-      this.asteroid.radius = Math.max(52, Math.min(78, Math.min(this.width, this.height) * 0.16));
+      this.ship.baseY = this.height * 0.48;
+      this.asteroid.baseRadius = Math.max(50, Math.min(72, Math.min(this.width, this.height) * 0.155));
+      this.applyAsteroidRadius();
       this.asteroid.targetX = this.computeAsteroidTargetX();
+      this.asteroid.minSafeX = this.computeAsteroidSafeMinX();
       if (this.asteroid.visible) {
         this.asteroid.x = Math.min(this.asteroid.x, this.width - this.asteroid.radius - 32);
-        if (this.asteroid.x < this.asteroid.targetX) {
-          this.asteroid.x = this.asteroid.targetX;
+        if (this.asteroid.x < this.asteroid.minSafeX) {
+          this.asteroid.x = this.asteroid.minSafeX;
         }
       }
-      this.asteroid.y = this.height * 0.44;
+      this.asteroid.y = this.height * 0.4;
     };
 
     this._onResize = resize;
@@ -329,6 +404,121 @@ const BlasterScreen = {
         hue: i % 7 === 0 ? "#7DD3FC" : i % 11 === 0 ? "#FDE68A" : "#FFFFFF"
       };
     });
+
+    // 2 hành tinh xa trôi parallax chậm tạo chiều sâu vũ trụ
+    this.planets = [
+      {
+        type: "ringed",
+        x: this.width * 0.44,
+        y: this.height * 0.24,
+        radius: 34,
+        speed: 6.5,
+        bodyA: "#818CF8",
+        bodyB: "#312E81",
+        ringColor: "rgba(253, 224, 71, 0.32)"
+      },
+      {
+        type: "moon",
+        x: this.width * 0.84,
+        y: this.height * 0.78,
+        radius: 22,
+        speed: 11,
+        bodyA: "#38BDF8",
+        bodyB: "#1E3A8A"
+      }
+    ];
+  },
+
+  // Tạo sẵn sprite offscreen cho cầu lửa, chớp nổ, đạn plasma & hào quang để tránh tạo gradient mỗi frame
+  buildEffectSprites() {
+    if (this._sprites) return;
+    const makeRadialSprite = (size, stops) => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const g = c.getContext("2d");
+      const half = size / 2;
+      const grad = g.createRadialGradient(half, half, 1, half, half, half);
+      for (const [offset, color] of stops) {
+        grad.addColorStop(offset, color);
+      }
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    };
+
+    const rainbowPalette = ["#F43F5E", "#FBBF24", "#34D399", "#38BDF8", "#A855F7"];
+    this._sprites = {
+      fireOrange: makeRadialSprite(64, [
+        [0, "#FFFFFF"],
+        [0.4, "#F97316"],
+        [1, "rgba(249, 115, 22, 0)"]
+      ]),
+      fireYellow: makeRadialSprite(64, [
+        [0, "#FFFFFF"],
+        [0.4, "#FDE047"],
+        [1, "rgba(250, 204, 21, 0)"]
+      ]),
+      flashCyan: makeRadialSprite(96, [
+        [0, "#FFFFFF"],
+        [0.45, "#67E8F9"],
+        [1, "rgba(56, 189, 248, 0)"]
+      ]),
+      plasmaCyan: makeRadialSprite(64, [
+        [0, "#FFFFFF"],
+        [0.45, "#22D3EE"],
+        [1, "rgba(34, 211, 238, 0)"]
+      ]),
+      plasmaRainbow: rainbowPalette.map(hex =>
+        makeRadialSprite(64, [
+          [0, "#FFFFFF"],
+          [0.45, hex],
+          [1, "rgba(34, 211, 238, 0)"]
+        ])
+      ),
+      thrusterGlow: makeRadialSprite(64, [
+        [0, "rgba(56, 189, 248, 0.75)"],
+        [0.5, "rgba(249, 115, 22, 0.35)"],
+        [1, "rgba(249, 115, 22, 0)"]
+      ])
+    };
+  },
+
+  // Cache nền tinh vân đa sắc theo kích thước canvas (chỉ vẽ lại khi resize)
+  buildNebulaCanvas() {
+    const w = Math.max(1, Math.floor(this.width));
+    const h = Math.max(1, Math.floor(this.height));
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+
+    // Tinh vân tím trung tâm-phải
+    const neb1 = g.createRadialGradient(w * 0.72, h * 0.4, 24, w * 0.66, h * 0.44, w * 0.56);
+    neb1.addColorStop(0, "rgba(139, 92, 246, 0.28)");
+    neb1.addColorStop(0.5, "rgba(14, 165, 233, 0.12)");
+    neb1.addColorStop(1, "rgba(11, 16, 38, 0)");
+    g.fillStyle = neb1;
+    g.fillRect(0, 0, w, h);
+
+    // Dải bụi vũ trụ hồng-xanh mờ phía trên trái
+    const neb2 = g.createRadialGradient(w * 0.22, h * 0.2, 16, w * 0.26, h * 0.24, w * 0.42);
+    neb2.addColorStop(0, "rgba(236, 72, 153, 0.16)");
+    neb2.addColorStop(0.55, "rgba(56, 189, 248, 0.08)");
+    neb2.addColorStop(1, "rgba(11, 16, 38, 0)");
+    g.fillStyle = neb2;
+    g.fillRect(0, 0, w, h);
+
+    // Ánh xanh lục lam sâu góc dưới trái
+    const neb3 = g.createRadialGradient(w * 0.18, h * 0.85, 12, w * 0.22, h * 0.85, w * 0.36);
+    neb3.addColorStop(0, "rgba(34, 211, 238, 0.14)");
+    neb3.addColorStop(1, "rgba(11, 16, 38, 0)");
+    g.fillStyle = neb3;
+    g.fillRect(0, 0, w, h);
+
+    this._nebulaCanvas = c;
+    this._nebulaW = w;
+    this._nebulaH = h;
   },
 
   buildAsteroidPolygon() {
@@ -354,10 +544,35 @@ const BlasterScreen = {
     this.imageCache.set(word.id, entry);
   },
 
+  getAsteroidTypeConfig(typeId) {
+    const key = typeId || (this.asteroid && this.asteroid.type) || "crystal";
+    return (this.ASTEROID_TYPES && this.ASTEROID_TYPES[key]) || this.ASTEROID_TYPES.crystal;
+  },
+
+  resolveAsteroidType(index) {
+    if (this.totalTargets > 0 && index >= this.totalTargets - 1) {
+      return "boss";
+    }
+    const cycle = ["crystal", "ice", "gold"];
+    return cycle[index % cycle.length];
+  },
+
+  applyAsteroidRadius() {
+    const cfg = this.getAsteroidTypeConfig();
+    const base = this.asteroid.baseRadius || Math.max(50, Math.min(72, Math.min(this.width, this.height) * 0.155));
+    const maxSafeR = Math.min(86, Math.floor(this.height * 0.22), Math.floor(this.width * 0.22));
+    this.asteroid.radius = Math.max(48, Math.min(Math.round(base * (cfg.scale || 1)), maxSafeR));
+  },
+
+  computeAsteroidSafeMinX() {
+    const minGap = Math.max(96, Math.round(this.width * 0.14));
+    return Math.min(this.width - this.asteroid.radius - 36, this.ship.x + this.asteroid.radius + minGap);
+  },
+
   computeAsteroidTargetX() {
     const safeMax = this.width - this.asteroid.radius - 32;
-    const safeMin = this.ship.x + this.asteroid.radius + 90;
-    return Math.max(safeMin, Math.min(this.width * 0.72, safeMax));
+    const safeMin = this.computeAsteroidSafeMinX();
+    return Math.max(safeMin, Math.min(this.width * 0.74, safeMax));
   },
 
   loadCurrentTarget() {
@@ -368,11 +583,19 @@ const BlasterScreen = {
     this.isDestroyed = false;
     this.failCount = 0;
 
-    // Thiên thạch bắt đầu bên phải, bay vào dứt khoát và dừng ở vùng an toàn
+    // Xoay vòng 3 loại thiên thạch (Pha Lê, Băng Xanh, Vàng Ròng) và Thiên Thạch Vua ở lượt cuối (5/5)
+    const typeId = this.resolveAsteroidType(this.currentIndex);
+    const typeCfg = this.getAsteroidTypeConfig(typeId);
+    this.asteroid.type = typeId;
+    this.applyAsteroidRadius();
+
+    // Thiên thạch bắt đầu bên phải, bay vào dứt khoát rồi trôi áp sát cực chậm tới mốc an toàn
     this.asteroid.x = this.width + this.asteroid.radius + 40;
     this.asteroid.targetX = this.computeAsteroidTargetX();
-    this.asteroid.y = this.height * 0.44;
-    this.asteroid.scale = 1;
+    this.asteroid.minSafeX = this.computeAsteroidSafeMinX();
+    this.asteroid.enteredTarget = false;
+    this.asteroid.y = this.height * 0.4;
+    this.asteroid.scale = typeCfg.scale || 1;
     this.asteroid.hitShake = 0;
     this.asteroid.visible = true;
     this.asteroid.vertices = this.buildAsteroidPolygon();
@@ -396,7 +619,12 @@ const BlasterScreen = {
     this.updateGemsUI();
     this.updateComboUI();
     this.updateAssistButtonUI();
-    this.setBanner(`🎯 Thiên thạch ${this.currentIndex + 1}/${this.totalTargets}: Đọc "${word.en}" để phóng đạn Plasma!`);
+    if (typeId === "boss") {
+      this.setBanner(`👑 THIÊN THẠCH VUA ${this.currentIndex + 1}/${this.totalTargets}: Đọc "${word.en}" để phá vỡ nào!`);
+      this.playBossEntranceSound();
+    } else {
+      this.setBanner(`🎯 ${typeCfg.label} (${this.currentIndex + 1}/${this.totalTargets}): Đọc "${word.en}" để phóng đạn Plasma!`);
+    }
 
     // Tự động đọc mẫu nhẹ khi khóa mục tiêu mới
     this.addTimer(() => {
@@ -442,11 +670,11 @@ const BlasterScreen = {
     if (!btn) return;
     if (this.failCount < 3) {
       btn.disabled = true;
-      btn.className = "px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-slate-700/60 text-slate-300 font-bold text-xs sm:text-sm border border-slate-500/40 flex items-center gap-1.5 transition-all opacity-50 cursor-not-allowed";
+      btn.className = "order-3 flex-1 sm:flex-initial justify-center px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-slate-700/60 text-slate-300 font-bold text-[11px] sm:text-sm border border-slate-500/40 flex items-center gap-1 transition-all opacity-50 cursor-not-allowed whitespace-nowrap";
       btn.innerHTML = `<span>🔒 Bắn trợ giúp (${this.failCount}/3 lần thử)</span>`;
     } else {
       btn.disabled = false;
-      btn.className = "px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-500/40 border-2 border-indigo-200 flex items-center gap-1.5 transition-all cursor-pointer";
+      btn.className = "order-3 flex-1 sm:flex-initial justify-center px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-black text-[11px] sm:text-sm shadow-lg shadow-indigo-500/40 border-2 border-indigo-200 flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap";
       btn.innerHTML = `<span>⚡ Bắn trợ giúp (Đã mở)</span>`;
     }
   },
@@ -477,11 +705,11 @@ const BlasterScreen = {
     const btn = document.getElementById("btn-blaster-fire");
     if (!btn) return;
     if (listening) {
-      btn.className = "flex-1 sm:flex-initial sm:min-w-[280px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-3xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-base sm:text-xl shadow-[0_0_30px_rgba(244,63,94,0.65)] border-2 border-white ring-4 ring-cyan-300/80 animate-pulse flex items-center justify-center gap-2.5 transition-all cursor-pointer";
-      btn.innerHTML = `<span class="text-xl sm:text-2xl" aria-hidden="true">🎙️</span><span>Đang nghe Đậu đọc...</span>`;
+      btn.className = "order-1 sm:order-2 w-full sm:w-auto sm:min-w-[260px] px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-sm sm:text-lg shadow-[0_0_26px_rgba(244,63,94,0.65)] border-2 border-white ring-4 ring-cyan-300/80 animate-pulse flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap";
+      btn.innerHTML = `<span class="text-lg sm:text-2xl" aria-hidden="true">🎙️</span><span>Đang nghe Đậu đọc...</span>`;
     } else {
-      btn.className = "flex-1 sm:flex-initial sm:min-w-[280px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-black text-base sm:text-xl shadow-[0_0_25px_rgba(250,204,21,0.5)] border-2 border-white flex items-center justify-center gap-2.5 transition-all cursor-pointer";
-      btn.innerHTML = `<span class="text-xl sm:text-2xl" aria-hidden="true">🎙️</span><span>Đọc từ để bắn laser!</span>`;
+      btn.className = "order-1 sm:order-2 w-full sm:w-auto sm:min-w-[260px] px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 active:scale-95 text-slate-950 font-black text-sm sm:text-lg shadow-[0_0_22px_rgba(250,204,21,0.5)] border-2 border-white flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap";
+      btn.innerHTML = `<span class="text-lg sm:text-2xl" aria-hidden="true">🎙️</span><span>Đọc từ để bắn laser!</span>`;
     }
   },
 
@@ -862,27 +1090,69 @@ const BlasterScreen = {
     });
   },
 
-  // Vụ nổ 5 tầng khi đạn Plasma chạm Thiên thạch Pha lê
+  // Vụ nổ 5 tầng khi đạn Plasma chạm Thiên thạch (đồng bộ màu theo 4 loại thiên thạch)
   triggerFiveLayerExplosion(impactX, impactY) {
     if (this.isDestroyed) return;
     this.isDestroyed = true;
     this.isFiring = false;
     this.asteroid.visible = false;
-    this.warpTimer = 1.25; // Kích hoạt Turbo Warp Speed bầu trời sao
+    const typeCfg = this.getAsteroidTypeConfig();
+    const isBoss = typeCfg.id === "boss";
+    this.warpTimer = isBoss ? 1.45 : 1.25; // Kích hoạt Turbo Warp Speed bầu trời sao
+    this.screenShake = isBoss ? 10 : (this.combo >= 3 ? 9 : 6.5); // Rung nhẹ khung cảnh tạo cảm giác va chạm đã mắt
 
     const hud = document.getElementById("blaster-word-hud");
     if (hud) hud.classList.add("opacity-0", "scale-75");
 
+    // Chữ nổi động bay lên tại tâm nổ
+    const mainLabel = isBoss
+      ? "👑 VICTORY!"
+      : this.combo >= 3
+        ? `COMBO x${this.combo}!`
+        : this.combo === 2
+          ? "SUPER!"
+          : "BOOM!";
+    const mainColor = isBoss
+      ? "#FACC15"
+      : this.combo >= 3
+        ? "#F472B6"
+        : this.combo === 2
+          ? "#38BDF8"
+          : "#FDE047";
+    this.floatingTexts.push({
+      text: mainLabel,
+      x: impactX,
+      y: impactY - 12,
+      vy: -58,
+      age: 0,
+      duration: 1.05,
+      size: isBoss || this.combo >= 3 ? 30 : 28,
+      color: mainColor,
+      stroke: "#0F172A"
+    });
+    this.floatingTexts.push({
+      text: "+⭐",
+      x: impactX + 34,
+      y: impactY - 40,
+      vy: -74,
+      age: -0.08,
+      duration: 1.0,
+      size: 24,
+      color: "#FACC15",
+      stroke: "#78350F"
+    });
+
     // Tầng 1: Chớp sáng tâm nổ
-    this.flashes.push({ x: impactX, y: impactY, radius: 18, maxRadius: 155, alpha: 1 });
+    this.flashes.push({ x: impactX, y: impactY, radius: 18, maxRadius: isBoss ? 185 : 155, alpha: 1 });
 
-    // Tầng 2: 2 vòng sóng xung kích lan tỏa
-    this.shockwaves.push({ x: impactX, y: impactY, radius: 16, speed: 420, alpha: 1, color: "#38BDF8", lineWidth: 7 });
-    this.shockwaves.push({ x: impactX, y: impactY, radius: 8, speed: 290, alpha: 0.95, color: "#FACC15", lineWidth: 5 });
+    // Tầng 2: 2 vòng sóng xung kích lan tỏa đồng bộ màu loại thiên thạch
+    this.shockwaves.push({ x: impactX, y: impactY, radius: 16, speed: isBoss ? 460 : 420, alpha: 1, color: typeCfg.shockA, lineWidth: isBoss ? 8 : 7 });
+    this.shockwaves.push({ x: impactX, y: impactY, radius: 8, speed: 290, alpha: 0.95, color: typeCfg.shockB, lineWidth: 5 });
 
-    // Tầng 3: Cầu lửa bung nở
-    for (let i = 0; i < 14; i++) {
-      const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
+    // Tầng 3: Cầu lửa bung nở (dùng sprite cache offscreen)
+    const fbCount = isBoss ? 18 : 14;
+    for (let i = 0; i < fbCount; i++) {
+      const ang = (i / fbCount) * Math.PI * 2 + Math.random() * 0.3;
       const spd = 45 + Math.random() * 140;
       this.fireballs.push({
         x: impactX,
@@ -891,13 +1161,14 @@ const BlasterScreen = {
         vy: Math.sin(ang) * spd,
         radius: 16 + Math.random() * 24,
         alpha: 0.95,
-        color: i % 2 === 0 ? "#F97316" : "#FDE047"
+        isYellow: i % 2 !== 0
       });
     }
 
-    // Tầng 4: 20 mảnh đá pha lê văng theo trọng lực
-    const shardColors = ["#C084FC", "#A855F7", "#E879F9", "#38BDF8", "#F472B6"];
-    for (let i = 0; i < 20; i++) {
+    // Tầng 4: Mảnh đá văng theo trọng lực khớp màu loại thiên thạch
+    const shardColors = typeCfg.shards;
+    const shardCount = isBoss ? 26 : 20;
+    for (let i = 0; i < shardCount; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 120 + Math.random() * 280;
       this.shards.push({
@@ -1016,7 +1287,7 @@ const BlasterScreen = {
     } catch (e) {}
   },
 
-  // Âm thanh nổ thiên thạch vui tai 0ms (trầm ấm + lấp lánh sao)
+  // Âm thanh nổ thiên thạch vui tai 0ms (trầm ấm + cao độ tăng dần theo Combo: C5 -> D5 -> E5 -> G5)
   playExplosionSound() {
     try {
       const ctx = this.getAudioContext();
@@ -1036,18 +1307,47 @@ const BlasterScreen = {
       osc.start(now);
       osc.stop(now + 0.42);
 
-      // Crystal sparkle chime
-      [1046.5, 1318.5, 1568, 2093].forEach((freq, idx) => {
+      // Crystal sparkle chime tăng dần cao độ theo mức combo (C5 -> D5 -> E5 -> G5)
+      const comboRoots = [523.25, 587.33, 659.25, 783.99];
+      const comboStep = Math.min(comboRoots.length - 1, Math.max(0, (this.combo || 1) - 1));
+      const root = comboRoots[comboStep];
+      const arpeggio = [root, root * 1.25, root * 1.5, root * 2];
+
+      arpeggio.forEach((freq, idx) => {
         const sOsc = ctx.createOscillator();
         const sGain = ctx.createGain();
         sOsc.type = "sine";
-        sOsc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.055);
-        sGain.gain.setValueAtTime(0.12, now + 0.08 + idx * 0.055);
-        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38 + idx * 0.055);
+        sOsc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.052);
+        sGain.gain.setValueAtTime(0.13, now + 0.08 + idx * 0.052);
+        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38 + idx * 0.052);
         sOsc.connect(sGain);
         sGain.connect(ctx.destination);
-        sOsc.start(now + 0.08 + idx * 0.055);
-        sOsc.stop(now + 0.4 + idx * 0.055);
+        sOsc.start(now + 0.08 + idx * 0.052);
+        sOsc.stop(now + 0.4 + idx * 0.052);
+      });
+    } catch (e) {}
+  },
+
+  // Âm báo ngắn vui nhộn khi Thiên Thạch Vua 5/5 xuất hiện
+  playBossEntranceSound() {
+    try {
+      const ctx = this.getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392.0, 493.88, 587.33, 783.99]; // G4 -> B4 -> D5 -> G5
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        const t0 = now + idx * 0.075;
+        const dur = idx === notes.length - 1 ? 0.28 : 0.12;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.14, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
       });
     } catch (e) {}
   },
@@ -1086,9 +1386,19 @@ const BlasterScreen = {
   },
 
   update(dt, timeSec) {
-    // 1. Warp & Bầu trời sao
+    // 1. Warp, rung khung cảnh, hành tinh parallax & bầu trời sao
     if (this.warpTimer > 0) this.warpTimer = Math.max(0, this.warpTimer - dt);
+    if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 24);
     const warpMult = this.warpTimer > 0 ? 5.2 : 1;
+
+    const planetMult = this.warpTimer > 0 ? 2.4 : 1;
+    for (const pl of this.planets) {
+      pl.x -= pl.speed * planetMult * dt;
+      if (pl.x < -pl.radius * 2.4) {
+        pl.x = this.width + pl.radius * 2.2;
+      }
+    }
+
     for (const s of this.starsBg) {
       s.x -= s.speed * warpMult * dt;
       if (s.x < -16) {
@@ -1103,16 +1413,27 @@ const BlasterScreen = {
     this.ship.recoil = Math.max(0, this.ship.recoil - dt * 42);
     this.ship.flash = Math.max(0, this.ship.flash - dt * 6);
 
-    // 3. Thiên thạch bay vào ~420 px/s và tự động dừng êm ái ở vùng an toàn (không bao giờ đâm tàu)
+    // 3. Thiên thạch bay vào ~420 px/s, sau đó trôi áp sát cực chậm kèm lơ lửng sin/cos và dừng tại mốc an toàn
     if (this.asteroid.visible) {
-      if (this.asteroid.x > this.asteroid.targetX) {
-        this.asteroid.x = Math.max(this.asteroid.targetX, this.asteroid.x - 420 * dt);
+      if (!this.asteroid.enteredTarget) {
+        if (this.asteroid.x > this.asteroid.targetX) {
+          this.asteroid.x = Math.max(this.asteroid.targetX, this.asteroid.x - 420 * dt);
+        }
+        if (this.asteroid.x <= this.asteroid.targetX + 0.5) {
+          this.asteroid.enteredTarget = true;
+        }
+      } else {
+        const approachSpeed = this.width < 480 ? 7 : 11;
+        const minSafeX = this.asteroid.minSafeX || this.computeAsteroidSafeMinX();
+        if (this.asteroid.x > minSafeX) {
+          this.asteroid.x = Math.max(minSafeX, this.asteroid.x - approachSpeed * dt);
+        }
       }
       this.asteroid.x = Math.min(this.asteroid.x, Math.max(this.asteroid.targetX, this.width - this.asteroid.radius - 32));
       this.asteroid.rot += this.asteroid.rotSpeed * dt;
       this.asteroid.hitShake = Math.max(0, this.asteroid.hitShake - dt * 2.4);
       const shakeY = this.asteroid.hitShake > 0 ? Math.sin(timeSec * 55) * 9 * this.asteroid.hitShake : 0;
-      this.asteroid.y = this.height * 0.43 + Math.sin(timeSec * 1.7) * 7 + shakeY;
+      this.asteroid.y = this.height * 0.4 + Math.sin(timeSec * 1.7) * 7 + shakeY;
     }
 
     // 4. Đạn Plasma / Siêu Pháo Cầu Vồng
@@ -1139,7 +1460,7 @@ const BlasterScreen = {
       }
     }
 
-    // 5. Cập nhật 5 tầng nổ
+    // 5. Cập nhật 5 tầng nổ & chữ nổi động
     for (let i = this.flashes.length - 1; i >= 0; i--) {
       const f = this.flashes[i];
       f.radius += 520 * dt;
@@ -1181,6 +1502,17 @@ const BlasterScreen = {
       if (sp.alpha <= 0) this.sparks.splice(i, 1);
     }
 
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = this.floatingTexts[i];
+      ft.age += dt;
+      if (ft.age < 0) continue;
+      ft.y += ft.vy * dt;
+      ft.vy *= 0.96;
+      if (ft.age >= ft.duration) {
+        this.floatingTexts.splice(i, 1);
+      }
+    }
+
     const cockpitX = this.ship.x + 10;
     const cockpitY = this.ship.y - 4;
     for (let i = this.flyingStars.length - 1; i >= 0; i--) {
@@ -1218,18 +1550,24 @@ const BlasterScreen = {
 
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Nebula glow (cache gradient theo kích thước canvas)
-    if (!this._nebulaGrad || this._nebulaW !== this.width || this._nebulaH !== this.height) {
-      const neb = ctx.createRadialGradient(this.width * 0.72, this.height * 0.42, 30, this.width * 0.65, this.height * 0.45, this.width * 0.6);
-      neb.addColorStop(0, "rgba(139, 92, 246, 0.22)");
-      neb.addColorStop(0.5, "rgba(14, 165, 233, 0.10)");
-      neb.addColorStop(1, "rgba(11, 16, 38, 0)");
-      this._nebulaGrad = neb;
-      this._nebulaW = this.width;
-      this._nebulaH = this.height;
+    // Áp dụng rung khung cảnh tinh tế khi nổ (tắt dần về 0)
+    ctx.save();
+    if (this.screenShake > 0.2) {
+      const shakeX = (Math.random() - 0.5) * 2 * this.screenShake;
+      const shakeY = (Math.random() - 0.5) * 2 * this.screenShake;
+      ctx.translate(shakeX, shakeY);
     }
-    ctx.fillStyle = this._nebulaGrad;
-    ctx.fillRect(0, 0, this.width, this.height);
+
+    // 0. Tinh vân đa sắc đã cache sẵn thành offscreen canvas
+    if (!this._nebulaCanvas || this._nebulaW !== Math.floor(this.width) || this._nebulaH !== Math.floor(this.height)) {
+      this.buildNebulaCanvas();
+    }
+    if (this._nebulaCanvas) {
+      ctx.drawImage(this._nebulaCanvas, 0, 0, this.width, this.height);
+    }
+
+    // 0.5. Hành tinh xa & vành đai sao Thổ mờ trôi parallax chậm
+    this.drawPlanets(ctx);
 
     // 1. Sao nền + Turbo Warp streaks (không gọi save/restore 75 lần mỗi frame)
     for (const s of this.starsBg) {
@@ -1250,70 +1588,104 @@ const BlasterScreen = {
     }
     ctx.globalAlpha = 1;
 
-    // 2. Đường ngắm laser mờ từ phi thuyền tới thiên thạch
+    // 2. Đường ngắm laser cường hóa theo Combo (combo >= 2: tia đôi, combo >= 3: tia cầu vồng + hào quang Siêu Pháo)
     if (this.asteroid.visible && !this.isDestroyed) {
+      const hoverX = this.asteroid.enteredTarget ? Math.cos(timeSec * 1.35) * 4 : 0;
+      const aimEndX = this.asteroid.x + hoverX - this.asteroid.radius;
+      const aimEndY = this.asteroid.y;
+      const gunX = this.ship.x - this.ship.recoil + 50;
+
       ctx.save();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(this.ship.x + 62, this.ship.y);
-      ctx.lineTo(this.asteroid.x - this.asteroid.radius, this.asteroid.y);
-      ctx.stroke();
+      if (this.combo >= 3) {
+        const dashOff = -timeSec * 65;
+        ctx.lineDashOffset = dashOff;
+        ctx.setLineDash([12, 8]);
+        // Tia cầu vồng đôi hội tụ từ 2 nòng pháo
+        ctx.strokeStyle = "rgba(244, 114, 182, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(gunX, this.ship.y - 28);
+        ctx.lineTo(aimEndX, aimEndY - 6);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(gunX, this.ship.y + 28);
+        ctx.lineTo(aimEndX, aimEndY + 6);
+        ctx.stroke();
+
+        // Tia lõi xanh lam trung tâm
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(gunX + 12, this.ship.y);
+        ctx.lineTo(aimEndX, aimEndY);
+        ctx.stroke();
+      } else if (this.combo === 2) {
+        ctx.lineDashOffset = -timeSec * 42;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(gunX, this.ship.y - 28);
+        ctx.lineTo(aimEndX, aimEndY - 4);
+        ctx.moveTo(gunX, this.ship.y + 28);
+        ctx.lineTo(aimEndX, aimEndY + 4);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(this.ship.x + 62, this.ship.y);
+        ctx.lineTo(aimEndX, aimEndY);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
     // 3. Phi thuyền Siêu Anh Hùng của Đậu (bên trái)
     this.drawShip(ctx, timeSec);
 
-    // 4. Thiên thạch Pha lê & Vòng ngắm Radar (bên phải)
+    // 4. Thiên thạch Pha lê, Vòng ngắm Radar & Nhãn từ tiếng Anh (bên phải)
     if (this.asteroid.visible) {
       this.drawAsteroid(ctx, timeSec);
     }
 
-    // 5. Đạn Plasma / Cầu Vồng
+    // 5. Đạn Plasma / Cầu Vồng (dùng sprite cache)
     for (const p of this.projectiles) {
       this.drawProjectile(ctx, p);
     }
 
-    // 6. Vụ nổ 5 tầng
-    for (const fb of this.fireballs) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, fb.alpha);
-      const grad = ctx.createRadialGradient(fb.x, fb.y, 2, fb.x, fb.y, fb.radius);
-      grad.addColorStop(0, "#FFFFFF");
-      grad.addColorStop(0.4, fb.color);
-      grad.addColorStop(1, "rgba(249, 115, 22, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(fb.x, fb.y, fb.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    // 6. Vụ nổ 5 tầng (dùng offscreen sprite cache — 0 createRadialGradient trong vòng lặp)
+    const sprites = this._sprites;
+    if (sprites) {
+      for (const fb of this.fireballs) {
+        ctx.globalAlpha = Math.max(0, fb.alpha);
+        const spr = fb.isYellow ? sprites.fireYellow : sprites.fireOrange;
+        const d = fb.radius * 2;
+        ctx.drawImage(spr, fb.x - fb.radius, fb.y - fb.radius, d, d);
+      }
+      ctx.globalAlpha = 1;
     }
 
     for (const w of this.shockwaves) {
-      ctx.save();
       ctx.globalAlpha = Math.max(0, w.alpha);
       ctx.strokeStyle = w.color;
       ctx.lineWidth = w.lineWidth;
       ctx.beginPath();
       ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
 
-    for (const f of this.flashes) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, f.alpha);
-      const grad = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.radius);
-      grad.addColorStop(0, "#FFFFFF");
-      grad.addColorStop(0.45, "#67E8F9");
-      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    if (sprites) {
+      for (const f of this.flashes) {
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        const d = f.radius * 2;
+        ctx.drawImage(sprites.flashCyan, f.x - f.radius, f.y - f.radius, d, d);
+      }
+      ctx.globalAlpha = 1;
     }
 
     for (const sh of this.shards) {
@@ -1340,14 +1712,16 @@ const BlasterScreen = {
     }
 
     for (const sp of this.sparks) {
-      ctx.save();
       ctx.globalAlpha = Math.max(0, sp.alpha);
       ctx.fillStyle = sp.color;
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
+
+    // 7. Chữ nổi BOOM! / SUPER! / COMBO x3! / +⭐
+    this.drawFloatingTexts(ctx);
 
     for (const c of this.confetti) {
       ctx.save();
@@ -1358,20 +1732,111 @@ const BlasterScreen = {
       ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.66);
       ctx.restore();
     }
+
+    ctx.restore();
+  },
+
+  drawPlanets(ctx) {
+    for (const pl of this.planets) {
+      ctx.save();
+      ctx.translate(pl.x, pl.y);
+      ctx.globalAlpha = 0.42;
+
+      if (pl.type === "ringed") {
+        // Vành đai sau hành tinh
+        ctx.strokeStyle = pl.ringColor;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pl.radius * 1.95, pl.radius * 0.52, -0.28, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        // Thân hành tinh
+        ctx.fillStyle = pl.bodyB;
+        ctx.beginPath();
+        ctx.arc(0, 0, pl.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pl.bodyA;
+        ctx.beginPath();
+        ctx.arc(-pl.radius * 0.18, -pl.radius * 0.18, pl.radius * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vành đai trước hành tinh
+        ctx.strokeStyle = pl.ringColor;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pl.radius * 1.95, pl.radius * 0.52, -0.28, 0, Math.PI);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pl.bodyB;
+        ctx.beginPath();
+        ctx.arc(0, 0, pl.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pl.bodyA;
+        ctx.beginPath();
+        ctx.arc(-pl.radius * 0.2, -pl.radius * 0.2, pl.radius * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Miệng hố mặt trăng nhẹ
+        ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+        ctx.beginPath();
+        ctx.arc(pl.radius * 0.22, pl.radius * 0.12, pl.radius * 0.22, 0, Math.PI * 2);
+        ctx.arc(-pl.radius * 0.28, pl.radius * 0.26, pl.radius * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  drawFloatingTexts(ctx) {
+    if (!this.floatingTexts.length) return;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const ft of this.floatingTexts) {
+      if (ft.age < 0) continue;
+      const t = Math.min(1, ft.age / ft.duration);
+      const popScale = t < 0.18 ? 0.6 + (t / 0.18) * 0.58 : t < 0.34 ? 1.18 - ((t - 0.18) / 0.16) * 0.18 : 1;
+      const alpha = t > 0.62 ? Math.max(0, 1 - (t - 0.62) / 0.38) : 1;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(ft.x, ft.y);
+      ctx.scale(popScale, popScale);
+      ctx.font = `900 ${ft.size}px system-ui, -apple-system, sans-serif`;
+      ctx.lineWidth = 6;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = ft.stroke;
+      ctx.strokeText(ft.text, 0, 0);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
   },
 
   drawShip(ctx, timeSec) {
     const sx = this.ship.x - this.ship.recoil;
     const sy = this.ship.y;
-    const flameLen = 28 + Math.sin(timeSec * 36) * 9 + (this.warpTimer > 0 ? 28 : 0);
+    const flameLen = 28 + Math.sin(timeSec * 36) * 9 + (this.warpTimer > 0 ? 28 : 0) + Math.min(14, this.combo * 4);
 
     ctx.save();
     ctx.translate(sx, sy);
 
+    // Hào quang động cơ phản lực (dùng sprite cache, không tạo gradient)
+    if (this._sprites && this._sprites.thrusterGlow) {
+      const pulse = 0.72 + Math.sin(timeSec * 24) * 0.18 + (this.warpTimer > 0 ? 0.25 : 0);
+      const glowR = 34 + Math.min(16, this.combo * 5);
+      ctx.globalAlpha = Math.min(1, pulse * 0.75);
+      ctx.drawImage(this._sprites.thrusterGlow, -48 - glowR * 0.75, -glowR, glowR * 2, glowR * 2);
+      ctx.globalAlpha = 1;
+    }
+
     // Lửa động cơ xanh-cam đôi
     [-12, 12].forEach(fy => {
       const fGrad = ctx.createLinearGradient(-44, fy, -44 - flameLen, fy);
-      fGrad.addColorStop(0, "#38BDF8");
+      fGrad.addColorStop(0, this.combo >= 3 ? "#F472B6" : "#38BDF8");
       fGrad.addColorStop(0.55, "#F97316");
       fGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
       ctx.fillStyle = fGrad;
@@ -1392,8 +1857,15 @@ const BlasterScreen = {
       ctx.roundRect(12, cy - 5, 36, 10, 5);
       ctx.fill();
       ctx.stroke();
-      // Đèn đầu nòng
-      ctx.fillStyle = this.ship.flash > 0 ? "#FFFFFF" : "#22D3EE";
+      // Đèn đầu nòng + hào quang nạp Siêu Pháo khi Combo >= 3 (dùng sprite cache)
+      if (this.combo >= 3 && this._sprites && this._sprites.plasmaRainbow) {
+        const idx = Math.floor(timeSec * 10 + (cy > 0 ? 2 : 0)) % this._sprites.plasmaRainbow.length;
+        const chargeR = 14 + Math.sin(timeSec * 16) * 3;
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(this._sprites.plasmaRainbow[idx], 48 - chargeR, cy - chargeR, chargeR * 2, chargeR * 2);
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = this.ship.flash > 0 ? "#FFFFFF" : this.combo >= 3 ? "#FDE047" : "#22D3EE";
       ctx.beginPath();
       ctx.arc(48, cy, 4 + this.ship.flash * 4, 0, Math.PI * 2);
       ctx.fill();
@@ -1452,53 +1924,86 @@ const BlasterScreen = {
     ctx.textBaseline = "middle";
     ctx.fillText("🥑", 10, 1);
 
+    // Vòng khiên năng lượng sáng dần theo mức Combo (>= 1)
+    if (this.combo >= 1) {
+      const shieldPulse = 0.85 + Math.sin(timeSec * 8) * 0.15;
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.85, (0.28 + this.combo * 0.16) * shieldPulse);
+      ctx.strokeStyle = this.combo >= 3 ? "#FDE047" : this.combo === 2 ? "#38BDF8" : "#67E8F9";
+      ctx.lineWidth = this.combo >= 3 ? 3.5 : 2.5;
+      ctx.beginPath();
+      ctx.ellipse(12, 0, 62, 46, 0, -Math.PI * 0.62, Math.PI * 0.62);
+      ctx.stroke();
+
+      if (this.combo >= 3) {
+        ctx.strokeStyle = "#F472B6";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.ellipse(12, 0, 69, 52, 0, -Math.PI * 0.55, Math.PI * 0.55);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
     ctx.restore();
   },
 
   drawAsteroid(ctx, timeSec) {
-    const ax = this.asteroid.x;
+    const hoverX = this.asteroid.enteredTarget ? Math.cos(timeSec * 1.35) * 4 : 0;
+    const ax = this.asteroid.x + hoverX;
     const ay = this.asteroid.y;
     const r = this.asteroid.radius;
     const word = this.words[this.currentIndex];
+    const typeCfg = this.getAsteroidTypeConfig();
+    const isBoss = typeCfg.id === "boss";
 
-    // Vòng ngắm radar xoay ngoài thiên thạch
+    // Vòng ngắm radar xoay ngoài thiên thạch (Boss có thêm vòng năng lượng vàng xoay ngược)
     ctx.save();
     ctx.translate(ax, ay);
-    ctx.rotate(-timeSec * 0.9);
-    ctx.strokeStyle = "rgba(236, 72, 153, 0.85)";
-    ctx.lineWidth = 3;
+    ctx.rotate(-timeSec * (isBoss ? 1.15 : 0.9));
+    ctx.strokeStyle = typeCfg.radar;
+    ctx.lineWidth = isBoss ? 3.5 : 3;
     ctx.setLineDash([16, 12]);
     ctx.beginPath();
-    ctx.arc(0, 0, r + 18, 0, Math.PI * 2);
+    ctx.arc(0, 0, r + 16, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
+    if (isBoss) {
+      ctx.rotate(timeSec * 2.1);
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.75)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     // 4 góc tâm ngắm
-    ctx.strokeStyle = "#22D3EE";
+    ctx.strokeStyle = typeCfg.tick;
     ctx.lineWidth = 3.5;
     [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(ang => {
       ctx.save();
       ctx.rotate(ang);
       ctx.beginPath();
-      ctx.moveTo(r + 12, 0);
-      ctx.lineTo(r + 25, 0);
+      ctx.moveTo(r + 10, 0);
+      ctx.lineTo(r + 22, 0);
       ctx.stroke();
       ctx.restore();
     });
     ctx.restore();
 
-    // Khối đá thiên thạch pha lê xoay
+    // Khối đá thiên thạch xoay theo 4 biến thể (Pha Lê, Băng Xanh, Vàng Ròng, Thiên Thạch Vua)
     ctx.save();
     ctx.translate(ax, ay);
     ctx.rotate(this.asteroid.rot);
 
-    const rockGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.15, 0, 0, r * 1.1);
-    rockGrad.addColorStop(0, "#E9D5FF");
-    rockGrad.addColorStop(0.55, "#9333EA");
-    rockGrad.addColorStop(1, "#4C1D95");
-    ctx.fillStyle = rockGrad;
-    ctx.strokeStyle = "#F0ABFC";
-    ctx.lineWidth = 3.5;
+    ctx.fillStyle = typeCfg.fill;
+    ctx.strokeStyle = typeCfg.stroke;
+    ctx.lineWidth = isBoss ? 4 : 3.5;
 
     ctx.beginPath();
     this.asteroid.vertices.forEach((pt, idx) => {
@@ -1510,12 +2015,70 @@ const BlasterScreen = {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Lớp sáng 3D nhẹ & chi tiết tinh thể theo từng loại (0 radialGradient)
+    ctx.fillStyle = typeCfg.highlight;
+    ctx.beginPath();
+    ctx.arc(-r * 0.2, -r * 0.2, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (typeCfg.id === "ice") {
+      // Các tia tinh thể băng lạnh lấp lánh
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.65)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const ang = i * (Math.PI / 2) + 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * r * 0.62, Math.sin(ang) * r * 0.62);
+        ctx.lineTo(Math.cos(ang) * r * 0.9, Math.sin(ang) * r * 0.9);
+        ctx.stroke();
+      }
+    } else if (typeCfg.id === "gold" || isBoss) {
+      // Đốm ánh kim vàng ròng lấp lánh quanh viền đá
+      const glintAlpha = 0.55 + Math.sin(timeSec * 9) * 0.35;
+      ctx.fillStyle = `rgba(254, 249, 195, ${glintAlpha.toFixed(2)})`;
+      for (let i = 0; i < 4; i++) {
+        const ang = i * (Math.PI / 2) + 0.8;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * r * 0.76, Math.sin(ang) * r * 0.76, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
+
+    // Vương miện vàng dễ thương phía trên Thiên Thạch Vua (giữ thẳng đứng, không cắt mép trên)
+    if (isBoss) {
+      const crownY = Math.max(22, ay - r - 6);
+      const cw = Math.round(r * 0.56);
+      const ch = Math.round(r * 0.3);
+      ctx.save();
+      ctx.translate(ax, crownY);
+      ctx.fillStyle = "#FACC15";
+      ctx.strokeStyle = "#FEF08A";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-cw / 2, ch * 0.45);
+      ctx.lineTo(-cw * 0.44, -ch * 0.45);
+      ctx.lineTo(-cw * 0.16, 0);
+      ctx.lineTo(0, -ch * 0.65);
+      ctx.lineTo(cw * 0.16, 0);
+      ctx.lineTo(cw * 0.44, -ch * 0.45);
+      ctx.lineTo(cw / 2, ch * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Viên ngọc hồng trên đỉnh vương miện
+      ctx.fillStyle = "#F43F5E";
+      ctx.beginPath();
+      ctx.arc(0, -ch * 0.12, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Vòng tròn trắng sáng ở tâm để ảnh từ vựng nổi bật rõ ràng
     ctx.save();
     ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-    ctx.strokeStyle = "#FDE047";
+    ctx.strokeStyle = typeCfg.badgeBorder;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(ax, ay, r * 0.64, 0, Math.PI * 2);
@@ -1541,35 +2104,84 @@ const BlasterScreen = {
       }
     }
     ctx.restore();
+
+    // Gắn nhãn từ tiếng Anh sắc nét ngay dưới thiên thạch để bé gắn kết Hình <-> Chữ tức thì
+    if (word) {
+      this.drawAsteroidWordBadge(ctx, ax, ay, r, word, typeCfg.badgeBorder);
+    }
+  },
+
+  drawAsteroidWordBadge(ctx, ax, ay, r, word, borderColor = "#FDE047") {
+    const rawEn = String(word.en || "").trim();
+    if (!rawEn) return;
+    const enLabel = rawEn.charAt(0).toUpperCase() + rawEn.slice(1);
+    const viLabel = String(word.vi || "").trim();
+
+    const isCompact = this.width < 480;
+    const enSize = isCompact ? 18 : 23;
+    const viSize = isCompact ? 11 : 13;
+
+    ctx.save();
+    ctx.font = `900 ${enSize}px system-ui, -apple-system, sans-serif`;
+    const enW = ctx.measureText(enLabel).width;
+    ctx.font = `700 ${viSize}px system-ui, -apple-system, sans-serif`;
+    const viW = viLabel ? ctx.measureText(viLabel).width : 0;
+
+    const padX = isCompact ? 14 : 20;
+    const badgeW = Math.min(this.width - 24, Math.max(enW, viW) + padX * 2);
+    const badgeH = viLabel ? (isCompact ? 46 : 54) : (isCompact ? 34 : 40);
+
+    const cx = Math.max(badgeW / 2 + 12, Math.min(this.width - badgeW / 2 - 12, ax));
+    const cy = Math.min(this.height - badgeH / 2 - 10, ay + r + 26 + badgeH / 2);
+
+    // Nền viên thuốc tương phản cao + viền phát sáng theo loại thiên thạch
+    ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - badgeW / 2, cy - badgeH / 2, badgeW, badgeH, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chữ tiếng Anh nổi bật
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `900 ${enSize}px system-ui, -apple-system, sans-serif`;
+    ctx.fillText(enLabel, cx, viLabel ? cy - (isCompact ? 7 : 9) : cy);
+
+    // Nghĩa tiếng Việt hỗ trợ bên dưới
+    if (viLabel) {
+      ctx.fillStyle = "#FDE047";
+      ctx.font = `700 ${viSize}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText(viLabel, cx, cy + (isCompact ? 12 : 14));
+    }
+    ctx.restore();
   },
 
   drawProjectile(ctx, p) {
     const rainbowPalette = ["#F43F5E", "#FBBF24", "#34D399", "#38BDF8", "#A855F7"];
-    // Đuôi sao chổi
+    // Đuôi sao chổi (giảm save/restore trong vòng lặp)
     for (let i = 0; i < p.trail.length; i++) {
       const t = p.trail[i];
       const frac = (i + 1) / p.trail.length;
-      ctx.save();
       ctx.globalAlpha = frac * 0.65;
       ctx.fillStyle = p.rainbow ? rainbowPalette[i % rainbowPalette.length] : "#38BDF8";
       ctx.beginPath();
       ctx.arc(t.x, t.y, p.radius * frac * 0.9, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
 
-    // Quả cầu Plasma
-    ctx.save();
-    const coreColor = p.rainbow ? rainbowPalette[Math.floor(p.age * 20) % rainbowPalette.length] : "#22D3EE";
-    const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.radius * 2.2);
-    glow.addColorStop(0, "#FFFFFF");
-    glow.addColorStop(0.45, coreColor);
-    glow.addColorStop(1, "rgba(34, 211, 238, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // Quả cầu Plasma (dùng sprite cache offscreen — 0 createRadialGradient)
+    const sprites = this._sprites;
+    if (sprites) {
+      const spr = p.rainbow
+        ? sprites.plasmaRainbow[Math.floor(p.age * 20) % sprites.plasmaRainbow.length]
+        : sprites.plasmaCyan;
+      const rGlow = p.radius * 2.2;
+      ctx.drawImage(spr, p.x - rGlow, p.y - rGlow, rGlow * 2, rGlow * 2);
+    }
   },
 
   drawStar(ctx, x, y, r, fill, stroke) {
@@ -1613,10 +2225,12 @@ const BlasterScreen = {
       window.removeEventListener("orientationchange", this._onResize);
       this._onResize = null;
     }
-    this._nebulaGrad = null;
+    this._nebulaCanvas = null;
+    this.screenShake = 0;
     if (this.imageCache && this.imageCache.size > 20) {
       this.imageCache.clear();
     }
+    this.planets = [];
     this.projectiles = [];
     this.flashes = [];
     this.shockwaves = [];
@@ -1624,6 +2238,7 @@ const BlasterScreen = {
     this.shards = [];
     this.sparks = [];
     this.flyingStars = [];
+    this.floatingTexts = [];
     this.confetti = [];
     if (window.AppState && typeof AppState.stopAudio === "function") {
       AppState.stopAudio();
