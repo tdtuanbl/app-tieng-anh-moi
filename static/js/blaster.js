@@ -16,6 +16,7 @@ const BlasterScreen = {
   canvas: null,
   ctx: null,
   rafId: null,
+  loopId: 0,
   lastTime: 0,
   width: 960,
   height: 460,
@@ -28,6 +29,8 @@ const BlasterScreen = {
   _nebulaW: 0,
   _nebulaH: 0,
   _sprites: null,
+  _shipGrads: null,
+  _wordBadgeCache: null,
   screenShake: 0,
   warpTimer: 0,
   ship: { x: 135, y: 230, baseY: 230, bobPhase: 0, recoil: 0, flash: 0 },
@@ -155,10 +158,30 @@ const BlasterScreen = {
         if (AudioCtx) this.audioCtx = new AudioCtx();
       }
     }
-    if (this.audioCtx && this.audioCtx.state === "suspended") {
+    if (this.audioCtx && (this.audioCtx.state === "suspended" || this.audioCtx.state === "interrupted")) {
       this.audioCtx.resume().catch(() => {});
     }
     return this.audioCtx;
+  },
+
+  // Nạp trước URL các câu khen VI/EN vào AppState.ttsUrlCache để phát khen 0ms ngay khi nổ thiên thạch
+  preloadPraisesStaggered() {
+    if (!window.AppState || typeof AppState.preloadTts !== "function") return;
+    const isBi = AppState.voiceMode === "bilingual";
+    const primary = (isBi ? this.VI_PRAISES : this.EN_PRAISES).map(text => ({
+      text,
+      lang: isBi ? "vi" : "en"
+    }));
+    const secondary = (isBi ? this.EN_PRAISES : this.VI_PRAISES).map(text => ({
+      text,
+      lang: isBi ? "en" : "vi"
+    }));
+    [...primary, ...secondary].forEach((item, idx) => {
+      this.addTimer(() => {
+        if (!this.isActive) return;
+        AppState.preloadTts(item.text, item.lang);
+      }, 400 + idx * 350);
+    });
   },
 
   addTimer(fn, delay) {
@@ -230,6 +253,7 @@ const BlasterScreen = {
       this.initCanvas();
       this.loadCurrentTarget();
       this.startLoop();
+      this.preloadPraisesStaggered();
     } finally {
       this._isStarting = false;
     }
@@ -366,11 +390,15 @@ const BlasterScreen = {
       const rect = wrap.getBoundingClientRect();
       this.width = Math.max(320, rect.width || 960);
       this.height = Math.max(240, rect.height || 420);
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Giới hạn dpr <= 1.5 trên màn hình Retina/iPad lớn để giảm ~44% pixel fill-rate mà vẫn sắc nét
+      const maxDpr = this.width >= 600 ? 1.5 : 2;
+      this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       this._nebulaCanvas = null;
+      this._wordBadgeCache = null;
+      this.buildShipGradients();
 
       this.ship.x = Math.max(92, Math.min(165, this.width * 0.16));
       this.ship.baseY = this.height * 0.48;
@@ -482,6 +510,29 @@ const BlasterScreen = {
         [1, "rgba(249, 115, 22, 0)"]
       ])
     };
+  },
+
+  // Cache 3 gradient thân tàu & lửa động cơ (chỉ tạo lại khi init/resize, 0 createLinearGradient mỗi frame)
+  buildShipGradients() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const bodyGrad = ctx.createLinearGradient(-44, -22, 62, 22);
+    bodyGrad.addColorStop(0, "#E2E8F0");
+    bodyGrad.addColorStop(0.6, "#FFFFFF");
+    bodyGrad.addColorStop(1, "#38BDF8");
+
+    const flameCyan = ctx.createLinearGradient(0, 0, -56, 0);
+    flameCyan.addColorStop(0, "#38BDF8");
+    flameCyan.addColorStop(0.55, "#F97316");
+    flameCyan.addColorStop(1, "rgba(250, 204, 21, 0)");
+
+    const flamePink = ctx.createLinearGradient(0, 0, -56, 0);
+    flamePink.addColorStop(0, "#F472B6");
+    flamePink.addColorStop(0.55, "#F97316");
+    flamePink.addColorStop(1, "rgba(250, 204, 21, 0)");
+
+    this._shipGrads = { bodyGrad, flameCyan, flamePink };
   },
 
   // Cache nền tinh vân đa sắc theo kích thước canvas (chỉ vẽ lại khi resize)
@@ -1020,6 +1071,9 @@ const BlasterScreen = {
         color: i % 2 === 0 ? "#FDE047" : "#FB923C"
       });
     }
+    if (this.sparks.length > 40) {
+      this.sparks.splice(0, this.sparks.length - 40);
+    }
   },
 
   playSparkFizzleSound() {
@@ -1036,6 +1090,9 @@ const BlasterScreen = {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+      };
       osc.start(now);
       osc.stop(now + 0.25);
     } catch (e) {}
@@ -1200,10 +1257,25 @@ const BlasterScreen = {
       });
     }
 
-    this.playExplosionSound();
-    this.speakPraise();
+    // Giới hạn trần an toàn cho các mảng hạt tránh phình bộ nhớ sau nhiều phút chơi liên tục
+    if (this.flashes.length > 8) this.flashes.splice(0, this.flashes.length - 8);
+    if (this.shockwaves.length > 10) this.shockwaves.splice(0, this.shockwaves.length - 10);
+    if (this.fireballs.length > 36) this.fireballs.splice(0, this.fireballs.length - 36);
+    if (this.shards.length > 50) this.shards.splice(0, this.shards.length - 50);
+    if (this.flyingStars.length > 15) this.flyingStars.splice(0, this.flyingStars.length - 15);
+    if (this.floatingTexts.length > 10) this.floatingTexts.splice(0, this.floatingTexts.length - 10);
 
-    this.addTimer(() => {
+    this.playExplosionSound();
+    const capturedIndex = this.currentIndex;
+    const praisePromise = Promise.resolve(this.speakPraise()).catch(() => {});
+    const minWait = new Promise(resolve => this.addTimer(resolve, 1550));
+    const maxWait = new Promise(resolve => this.addTimer(resolve, 2600));
+
+    Promise.race([
+      Promise.all([minWait, praisePromise]),
+      maxWait
+    ]).then(() => {
+      if (!this.isActive || this.currentIndex !== capturedIndex) return;
       this.currentIndex += 1;
       this.updateGemsUI();
       if (this.currentIndex >= this.totalTargets) {
@@ -1211,11 +1283,17 @@ const BlasterScreen = {
       } else {
         this.loadCurrentTarget();
       }
-    }, 1550);
+    });
   },
 
   speakPraise() {
-    if (!window.AppState || typeof AppState.speakText !== "function") return;
+    if (!window.AppState || typeof AppState.speakText !== "function") {
+      return Promise.resolve();
+    }
+    // Đảm bảo không còn cờ ghi âm treo chặn câu khen sau khi đạn đã trúng
+    if (!this.isListening && AppState.isSpeechRecording) {
+      AppState.isSpeechRecording = false;
+    }
     const isBi = AppState.voiceMode === "bilingual";
     const pool = isBi ? this.VI_PRAISES : this.EN_PRAISES;
     const last = isBi ? this.lastPraise : this.lastEnPraise;
@@ -1225,7 +1303,7 @@ const BlasterScreen = {
     else this.lastEnPraise = chosen;
 
     this.setBanner(`🎉 ${chosen}`);
-    AppState.speakText(chosen, isBi ? "vi" : "en");
+    return AppState.speakText(chosen, isBi ? "vi" : "en");
   },
 
   showVictoryModal() {
@@ -1251,6 +1329,9 @@ const BlasterScreen = {
         alpha: 1
       });
     }
+    if (this.confetti.length > 80) {
+      this.confetti.splice(0, this.confetti.length - 80);
+    }
 
     this.playVictoryFanfare();
     const countEl = document.getElementById("blaster-victory-count");
@@ -1267,7 +1348,7 @@ const BlasterScreen = {
     }
   },
 
-  // Âm thanh bắn Laser 0ms (Web Audio)
+  // Âm thanh bắn Laser 0ms (Web Audio + disconnect node sau khi phát xong)
   playLaserSound(isRainbow = false) {
     try {
       const ctx = this.getAudioContext();
@@ -1282,6 +1363,9 @@ const BlasterScreen = {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+      };
       osc.start(now);
       osc.stop(now + 0.25);
     } catch (e) {}
@@ -1304,6 +1388,9 @@ const BlasterScreen = {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+      };
       osc.start(now);
       osc.stop(now + 0.42);
 
@@ -1322,6 +1409,9 @@ const BlasterScreen = {
         sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38 + idx * 0.052);
         sOsc.connect(sGain);
         sGain.connect(ctx.destination);
+        sOsc.onended = () => {
+          try { sOsc.disconnect(); sGain.disconnect(); } catch (e) {}
+        };
         sOsc.start(now + 0.08 + idx * 0.052);
         sOsc.stop(now + 0.4 + idx * 0.052);
       });
@@ -1346,6 +1436,9 @@ const BlasterScreen = {
         gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
         osc.start(t0);
         osc.stop(t0 + dur + 0.02);
       });
@@ -1366,21 +1459,36 @@ const BlasterScreen = {
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
         osc.connect(gain);
         gain.connect(ctx.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+        };
         osc.start(now + idx * 0.09);
         osc.stop(now + idx * 0.09 + 0.46);
       });
     } catch (e) {}
   },
 
+  stopLoop() {
+    this.loopId = (this.loopId || 0) + 1;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  },
+
   startLoop() {
+    this.stopLoop();
+    const myLoopId = this.loopId;
     this.lastTime = performance.now();
     const tick = (now) => {
-      if (!this.isActive) return;
+      if (!this.isActive || myLoopId !== this.loopId) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
       this.lastTime = now;
       this.update(dt, now / 1000);
       this.draw(now / 1000);
-      this.rafId = requestAnimationFrame(tick);
+      if (this.isActive && myLoopId === this.loopId) {
+        this.rafId = requestAnimationFrame(tick);
+      }
     };
     this.rafId = requestAnimationFrame(tick);
   },
@@ -1522,7 +1630,7 @@ const BlasterScreen = {
       const dx = cockpitX - st.x;
       const dy = cockpitY - st.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < 18) {
+      if (dist < 18 || st.age > 2.2) {
         this.flyingStars.splice(i, 1);
         continue;
       }
@@ -1833,19 +1941,24 @@ const BlasterScreen = {
       ctx.globalAlpha = 1;
     }
 
-    // Lửa động cơ xanh-cam đôi
+    // Lửa động cơ xanh-cam đôi (dùng gradient đã cache — 0 createLinearGradient mỗi frame)
+    if (!this._shipGrads) this.buildShipGradients();
+    const flameGrad = this._shipGrads
+      ? (this.combo >= 3 ? this._shipGrads.flamePink : this._shipGrads.flameCyan)
+      : "#F97316";
+    const flameScaleX = flameLen / 56;
     [-12, 12].forEach(fy => {
-      const fGrad = ctx.createLinearGradient(-44, fy, -44 - flameLen, fy);
-      fGrad.addColorStop(0, this.combo >= 3 ? "#F472B6" : "#38BDF8");
-      fGrad.addColorStop(0.55, "#F97316");
-      fGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
-      ctx.fillStyle = fGrad;
+      ctx.save();
+      ctx.translate(-40, fy);
+      ctx.scale(flameScaleX, 1);
+      ctx.fillStyle = flameGrad;
       ctx.beginPath();
-      ctx.moveTo(-40, fy - 7);
-      ctx.lineTo(-44 - flameLen, fy);
-      ctx.lineTo(-40, fy + 7);
+      ctx.moveTo(0, -7);
+      ctx.lineTo(-56, 0);
+      ctx.lineTo(0, 7);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
     });
 
     // 2 nòng pháo đầu cánh (trên & dưới)
@@ -1894,12 +2007,8 @@ const BlasterScreen = {
     ctx.fill();
     ctx.stroke();
 
-    // Thân phi thuyền
-    const bodyGrad = ctx.createLinearGradient(-44, -22, 62, 22);
-    bodyGrad.addColorStop(0, "#E2E8F0");
-    bodyGrad.addColorStop(0.6, "#FFFFFF");
-    bodyGrad.addColorStop(1, "#38BDF8");
-    ctx.fillStyle = bodyGrad;
+    // Thân phi thuyền (dùng gradient đã cache)
+    ctx.fillStyle = (this._shipGrads && this._shipGrads.bodyGrad) || "#FFFFFF";
     ctx.strokeStyle = "#BAE6FD";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -2114,32 +2223,53 @@ const BlasterScreen = {
   drawAsteroidWordBadge(ctx, ax, ay, r, word, borderColor = "#FDE047") {
     const rawEn = String(word.en || "").trim();
     if (!rawEn) return;
-    const enLabel = rawEn.charAt(0).toUpperCase() + rawEn.slice(1);
-    const viLabel = String(word.vi || "").trim();
 
     const isCompact = this.width < 480;
-    const enSize = isCompact ? 18 : 23;
-    const viSize = isCompact ? 11 : 13;
+    const cacheKey = `${word.id || rawEn}|${isCompact ? 1 : 0}|${Math.floor(this.width)}`;
+    let m = this._wordBadgeCache;
+
+    if (!m || m.key !== cacheKey) {
+      const enLabel = rawEn.charAt(0).toUpperCase() + rawEn.slice(1);
+      const viLabel = String(word.vi || "").trim();
+      const enSize = isCompact ? 18 : 23;
+      const viSize = isCompact ? 11 : 13;
+      const enFont = `900 ${enSize}px system-ui, -apple-system, sans-serif`;
+      const viFont = `700 ${viSize}px system-ui, -apple-system, sans-serif`;
+
+      ctx.save();
+      ctx.font = enFont;
+      const enW = ctx.measureText(enLabel).width;
+      ctx.font = viFont;
+      const viW = viLabel ? ctx.measureText(viLabel).width : 0;
+      ctx.restore();
+
+      const padX = isCompact ? 14 : 20;
+      const badgeW = Math.min(this.width - 24, Math.max(enW, viW) + padX * 2);
+      const badgeH = viLabel ? (isCompact ? 46 : 54) : (isCompact ? 34 : 40);
+
+      m = {
+        key: cacheKey,
+        enLabel,
+        viLabel,
+        enFont,
+        viFont,
+        badgeW,
+        badgeH,
+        isCompact
+      };
+      this._wordBadgeCache = m;
+    }
+
+    const cx = Math.max(m.badgeW / 2 + 12, Math.min(this.width - m.badgeW / 2 - 12, ax));
+    const cy = Math.min(this.height - m.badgeH / 2 - 10, ay + r + 26 + m.badgeH / 2);
 
     ctx.save();
-    ctx.font = `900 ${enSize}px system-ui, -apple-system, sans-serif`;
-    const enW = ctx.measureText(enLabel).width;
-    ctx.font = `700 ${viSize}px system-ui, -apple-system, sans-serif`;
-    const viW = viLabel ? ctx.measureText(viLabel).width : 0;
-
-    const padX = isCompact ? 14 : 20;
-    const badgeW = Math.min(this.width - 24, Math.max(enW, viW) + padX * 2);
-    const badgeH = viLabel ? (isCompact ? 46 : 54) : (isCompact ? 34 : 40);
-
-    const cx = Math.max(badgeW / 2 + 12, Math.min(this.width - badgeW / 2 - 12, ax));
-    const cy = Math.min(this.height - badgeH / 2 - 10, ay + r + 26 + badgeH / 2);
-
     // Nền viên thuốc tương phản cao + viền phát sáng theo loại thiên thạch
     ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
     ctx.strokeStyle = borderColor;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(cx - badgeW / 2, cy - badgeH / 2, badgeW, badgeH, 16);
+    ctx.roundRect(cx - m.badgeW / 2, cy - m.badgeH / 2, m.badgeW, m.badgeH, 16);
     ctx.fill();
     ctx.stroke();
 
@@ -2147,14 +2277,14 @@ const BlasterScreen = {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = `900 ${enSize}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText(enLabel, cx, viLabel ? cy - (isCompact ? 7 : 9) : cy);
+    ctx.font = m.enFont;
+    ctx.fillText(m.enLabel, cx, m.viLabel ? cy - (m.isCompact ? 7 : 9) : cy);
 
     // Nghĩa tiếng Việt hỗ trợ bên dưới
-    if (viLabel) {
+    if (m.viLabel) {
       ctx.fillStyle = "#FDE047";
-      ctx.font = `700 ${viSize}px system-ui, -apple-system, sans-serif`;
-      ctx.fillText(viLabel, cx, cy + (isCompact ? 12 : 14));
+      ctx.font = m.viFont;
+      ctx.fillText(m.viLabel, cx, cy + (m.isCompact ? 12 : 14));
     }
     ctx.restore();
   },
@@ -2216,16 +2346,15 @@ const BlasterScreen = {
     this.isPlayingSample = false;
     this.stopSpeechRecognition(true);
     this.clearTimers();
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.stopLoop();
     if (this._onResize) {
       window.removeEventListener("resize", this._onResize);
       window.removeEventListener("orientationchange", this._onResize);
       this._onResize = null;
     }
     this._nebulaCanvas = null;
+    this._shipGrads = null;
+    this._wordBadgeCache = null;
     this.screenShake = 0;
     if (this.imageCache && this.imageCache.size > 20) {
       this.imageCache.clear();

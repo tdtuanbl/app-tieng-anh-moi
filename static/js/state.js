@@ -9,6 +9,8 @@ const AppState = {
   currentAudioResolve: null,
   audioCtx: null,
   playSequence: 0,
+  ttsUrlCache: new Map(),
+  currentTtsAbort: null,
   speechSessionId: 0,
   isSpeechRecording: false,
 
@@ -285,17 +287,25 @@ const AppState = {
     }
   },
 
-  // Lấy hoặc khởi tạo AudioContext dùng chung toàn ứng dụng
+  // Lấy hoặc khởi tạo AudioContext dùng chung toàn ứng dụng (tự khôi phục cả suspended & interrupted trên iPad Safari)
   getAudioContext() {
     if (!this.audioCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.audioCtx = new AudioCtx();
     }
+    if (this.audioCtx && (this.audioCtx.state === "suspended" || this.audioCtx.state === "interrupted")) {
+      this.audioCtx.resume().catch(() => {});
+    }
     return this.audioCtx;
   },
 
-  // Dừng âm thanh hiện tại và giải phóng Promise cũ an toàn
+  // Dừng âm thanh hiện tại, hủy fetch TTS đang dở và giải phóng Promise cũ an toàn
   stopAudio() {
+    this.playSequence = (this.playSequence || 0) + 1;
+    if (this.currentTtsAbort) {
+      try { this.currentTtsAbort.abort(); } catch (e) {}
+      this.currentTtsAbort = null;
+    }
     if (this.currentAudioResolve) {
       const resolve = this.currentAudioResolve;
       this.currentAudioResolve = null;
@@ -316,7 +326,6 @@ const AppState = {
     this.speechSessionId = (this.speechSessionId || 0) + 1;
     const currentSessionId = this.speechSessionId;
     this.isSpeechRecording = true;
-    this.playSequence = (this.playSequence || 0) + 1;
     this.stopAudio();
 
     if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
@@ -371,16 +380,17 @@ const AppState = {
     }
   },
 
-  // Phát âm thanh TTS qua backend (Singleton Audio Player chống nghẽn & có Loading State)
-  async speakText(text, lang = "en") {
-    if (!text || this.isSpeechRecording) return;
+  // Nạp trước URL âm thanh TTS vào cache (tối đa 80 mục, không ảnh hưởng audio đang phát)
+  async preloadTts(text, lang = "en") {
+    if (!text) return null;
+    if (!this.ttsUrlCache) this.ttsUrlCache = new Map();
+    const cacheKey = `${lang}_${text}`;
+    if (this.ttsUrlCache.has(cacheKey)) {
+      return this.ttsUrlCache.get(cacheKey);
+    }
     try {
-      this.stopAudio();
-      this.notifyAudioState(true, false);
-
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
-
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -388,22 +398,81 @@ const AppState = {
         signal: controller.signal
       });
       clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        this.notifyAudioState(false, false);
-        return;
-      }
+      if (!res.ok) return null;
       const data = await res.json();
-      if (!data || !data.url) {
-        this.notifyAudioState(false, false);
-        return;
+      if (data && data.url) {
+        if (this.ttsUrlCache.size >= 80) {
+          const oldestKey = this.ttsUrlCache.keys().next().value;
+          if (oldestKey !== undefined) this.ttsUrlCache.delete(oldestKey);
+        }
+        this.ttsUrlCache.set(cacheKey, data.url);
+        return data.url;
       }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  // Phát âm thanh TTS qua backend (có ttsUrlCache + playSequence chống fetch cũ ghi đè câu mới)
+  async speakText(text, lang = "en") {
+    if (!text || this.isSpeechRecording) return;
+    this.stopAudio();
+    const seq = this.playSequence;
+
+    try {
+      if (!this.ttsUrlCache) this.ttsUrlCache = new Map();
+      const cacheKey = `${lang}_${text}`;
+      let audioUrl = this.ttsUrlCache.get(cacheKey) || null;
+
+      if (!audioUrl) {
+        this.notifyAudioState(true, false);
+
+        const controller = new AbortController();
+        this.currentTtsAbort = controller;
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, lang }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (this.currentTtsAbort === controller) {
+          this.currentTtsAbort = null;
+        }
+
+        // Chặn request cũ phản hồi muộn ghi đè lên câu mới hoặc phiên ghi âm mới
+        if (seq !== this.playSequence || this.isSpeechRecording) return;
+
+        if (!res.ok) {
+          this.notifyAudioState(false, false);
+          return;
+        }
+        const data = await res.json();
+        if (seq !== this.playSequence || this.isSpeechRecording) return;
+        if (!data || !data.url) {
+          this.notifyAudioState(false, false);
+          return;
+        }
+        audioUrl = data.url;
+        if (this.ttsUrlCache.size >= 80) {
+          const oldestKey = this.ttsUrlCache.keys().next().value;
+          if (oldestKey !== undefined) this.ttsUrlCache.delete(oldestKey);
+        }
+        this.ttsUrlCache.set(cacheKey, audioUrl);
+      }
+
+      if (seq !== this.playSequence || this.isSpeechRecording) return;
 
       return new Promise((resolve) => {
         this.currentAudioResolve = resolve;
 
         const onFinish = () => {
-          this.notifyAudioState(false, false);
+          if (seq === this.playSequence) {
+            this.notifyAudioState(false, false);
+          }
           if (this.currentAudioResolve === resolve) {
             this.currentAudioResolve = null;
           }
@@ -413,18 +482,25 @@ const AppState = {
         this.audioPlayer.onended = onFinish;
         this.audioPlayer.onerror = onFinish;
 
-        this.audioPlayer.src = data.url;
+        this.audioPlayer.src = audioUrl;
         this.applyPlaybackRate();
 
         this.audioPlayer.play().then(() => {
-          this.notifyAudioState(false, true);
+          if (seq === this.playSequence) {
+            this.notifyAudioState(false, true);
+          }
         }).catch(() => {
           onFinish();
         });
       });
     } catch (err) {
+      if (err && err.name === "AbortError") {
+        return;
+      }
       console.error("Lỗi phát TTS:", err);
-      this.notifyAudioState(false, false);
+      if (seq === this.playSequence) {
+        this.notifyAudioState(false, false);
+      }
       if (this.currentAudioResolve) {
         const resolve = this.currentAudioResolve;
         this.currentAudioResolve = null;
@@ -437,7 +513,9 @@ const AppState = {
   async speakWord(enText, viText) {
     if (this.voiceMode === "bilingual") {
       await this.speakText(enText, "en");
+      const seqAfterEn = this.playSequence;
       await new Promise(r => setTimeout(r, 200));
+      if (this.playSequence !== seqAfterEn || this.isSpeechRecording) return;
       await this.speakText(viText, "vi");
     } else {
       await this.speakText(enText, "en");
